@@ -1,12 +1,12 @@
 {
-  "value": 220,
-  "change": 5.3,
+  "value": 225,
+  "change": 12.5,
   "countries": {
-    "US": 172,
+    "US": 174,
+    "SG": 9,
     "GB": 6,
     "IN": 5,
     "NL": 5,
-    "SG": 5,
     "ES": 3,
     "BD": 2,
     "CA": 2,
@@ -20,11 +20,10 @@
     "FI": 1,
     "FR": 1,
     "IE": 1,
-    "PT": 1,
     "SV": 1,
     "TW": 1,
     "VN": 1
   },
   "period": "last 30 days",
-  "updated": "2026-11-27T08:19Z"
+  "updated": "2026-11-28T19:57Z"
 }
