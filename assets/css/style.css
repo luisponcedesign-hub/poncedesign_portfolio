@@ -607,17 +607,20 @@ section{ position:relative; }
 .portrait.has-dots{ cursor:pointer; }
 
 /* ---- About chat (chat.js, chat-orb.js, chat-ai.js) ----------
-   The portrait doubles as the chat: a sparkle on its rim starts a
-   session, the face cuts to an orange sunburst and the text field
-   opens left to right underneath. The column, not the circle, is
-   what sticks now, so the field travels with the face. */
+   The portrait doubles as the chat: "Talk to my AI" starts a
+   session, the text field opens left to right underneath and the
+   face shrinks onto its × to become the close button. The column,
+   not the circle, is what sticks now, so the field travels with it. */
 .about .assistant{ position:sticky; top:104px; max-width:420px; margin-inline:auto; width:100%; }
 .about .assistant .portrait{ position:relative; top:auto; }
 .about .assistant{ container-type:inline-size; }
-/* In a session the sunburst shrinks and docks inline, to the left of the
-   text field. chat.js measures the dock (--dock-x/-y/-s/-mb) so the sphere
-   follows the field as the thread grows; the negative margin gives back
-   all the height the circle had, so it takes no room in the column. */
+/* In a session the face shrinks onto the field's × and becomes it.
+   chat.js measures the dock (--dock-x/-y/-s/-mb) so the face lands on the
+   button as the thread grows; the negative margin gives back all the
+   height the circle had, so it takes no room in the column. The face
+   travels on the field's .95s clock, then hands over in the last beat:
+   the face fades as the × fades in. Closing runs it backwards: the ×
+   lets go first and the face grows back out of it. */
 .js .about .assistant .portrait.orb{
   transform-origin:0 0;
   transition:opacity .78s var(--ease-out), transform .78s var(--ease-out),
@@ -625,15 +628,18 @@ section{ position:relative; }
              margin-bottom .95s var(--ease-in-out);
 }
 .about .assistant[data-state="open"] .portrait.orb{
-  scale:var(--dock-s, .2);
+  scale:var(--dock-s, .06);
   translate:var(--dock-x, 0px) var(--dock-y, 0px);
   margin-bottom:var(--dock-mb, 0px);
-  z-index:1;   /* above .chat-inner, which spans the column and would swallow the cursor */
+  opacity:0; pointer-events:none;   /* the × underneath takes the clicks */
+  transition:opacity .2s ease .8s, transform .78s var(--ease-out),
+             scale .95s var(--ease-in-out), translate .95s var(--ease-in-out),
+             margin-bottom .95s var(--ease-in-out);
 }
-.about .assistant .composer{ transition:border-color .2s ease, margin-left .95s var(--ease-in-out); }
-.about .assistant[data-state="open"] .composer{ margin-left:var(--dock-gap, 76px); }
-/* The canvas draws its own rim and is 1.4× the circle so the sunburst can
-   breathe past it, so the frame stops clipping once the dots have taken over. */
+.js .about .assistant .orb.has-dots ~ .chat-panel .composer-close{ opacity:0; transition:border-color .15s ease, color .15s ease, opacity .15s ease; }
+.js .about .assistant[data-state="open"] .orb.has-dots ~ .chat-panel .composer-close{ opacity:1; transition:border-color .15s ease, color .15s ease, opacity .2s ease .8s; }
+/* The canvas draws its own circular crop (and is 1.4× the circle so the
+   gather can arrive through the rim), so the frame itself stops clipping. */
 .portrait.orb{ border-color:transparent; }   /* no outline: the circle is only the crop */
 .portrait.orb.has-dots{ overflow:visible; background:transparent; }
 .orb-canvas{
@@ -1463,6 +1469,9 @@ body.intro-running .mq-track{ animation-play-state:paused; }
   .blob{ animation:none; }
   .contact-cta .btn[data-contact-open]{ transition-delay:0s !important; }
   .portrait-intro{ display:none; }
+  /* the face hands over to the × at once, without waiting for a move that no longer runs */
+  .js .about .assistant[data-state="open"] .portrait.orb[data-rv]{ opacity:0 !important; }
+  .about .assistant .portrait.orb,.about .assistant .composer-close{ transition-delay:0s !important; }
 }
 @media print{
   .hdr,.drawer,#progress,#curtain,.scroll-hint,.marquee{ display:none !important; }

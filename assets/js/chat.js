@@ -6,8 +6,9 @@
    gather), drawn by DotOrb (chat-orb.js).
 
    "Talk to my AI" under the portrait starts a session: the face
-   turns into the orange sunburst and the text field opens left to
-   right underneath. The × in the field, or Esc, ends it.
+   shrinks onto the × of the text field, which opens left to right
+   underneath, and becomes that button. The × in the field, or Esc,
+   ends it and the face grows back out of it.
 
    The <img> stays as the source of truth: alt text, print, and what
    shows if the canvas cannot start.
@@ -64,29 +65,24 @@
   root.classList.add('is-ready');
 
   // ---------- Dock ----------
-  // In a session the sphere sits inline, left of the field. Its box stays in
-  // flow (margin gives the height back), so the offsets are measured here:
-  // shrink to DOCK px and centre it, both ways, in the space between the
-  // page's left edge and the field. The field only steps right when that
-  // space is too narrow to leave EDGE px either side of the sphere.
-  var DOCK = 56, EDGE = 16;
+  // In a session the face shrinks straight onto the field's × and hands
+  // over to it: the circle crop becomes the button's ring. Its box stays in
+  // flow (margin gives the height back), so the target is measured here in
+  // layout terms (offsets ignore the reveal's transforms): scale the circle
+  // to the button's size and move its top-left onto the button's.
   function dock() {
     if (!orbEl) return;
     var w = orbEl.offsetWidth;
-    if (!w) return;
-    var rootLeft = root.getBoundingClientRect().left;
-    // the field's resting left edge in the viewport, read from its container
-    // (not the field itself, whose margin is what this sets)
-    var inner = form.parentElement;
-    var fieldLeft = rootLeft + inner.offsetLeft + (parseFloat(getComputedStyle(inner).paddingLeft) || 0);
-    var gap = Math.round(Math.max(0, DOCK + 2 * EDGE - fieldLeft));
-    var sphereLeft = (fieldLeft + gap - DOCK) / 2;
-    var fieldTop = form.offsetTop - panel.offsetTop;   // where the field sits once the panel is open
-    root.style.setProperty('--dock-s', (DOCK / w).toFixed(4));
-    root.style.setProperty('--dock-x', Math.round(sphereLeft - rootLeft - orbEl.offsetLeft) + 'px');
-    root.style.setProperty('--dock-y', (fieldTop + form.offsetHeight / 2 - DOCK / 2) + 'px');
+    if (!w || !closeBtn.offsetWidth) return;
+    // where the field sits once the panel is open: the circle gives back its
+    // height and the button row folds, so the panel starts where the circle does
+    var fieldTop = form.offsetTop - panel.offsetTop;
+    var x = form.offsetLeft + form.clientLeft + closeBtn.offsetLeft - orbEl.offsetLeft;
+    var y = fieldTop + form.clientTop + closeBtn.offsetTop;
+    root.style.setProperty('--dock-s', (closeBtn.offsetWidth / w).toFixed(4));
+    root.style.setProperty('--dock-x', x + 'px');
+    root.style.setProperty('--dock-y', y + 'px');
     root.style.setProperty('--dock-mb', -orbEl.offsetHeight + 'px');
-    root.style.setProperty('--dock-gap', gap + 'px');
   }
   dock();
   window.addEventListener('resize', dock);
@@ -105,11 +101,9 @@
 
     if (open) {
       dock();
-      if (orb) orb.morphTo(2);
       setTimeout(function () { if (open) input.focus({ preventScroll: true }); }, 420);
     } else {
       if (controller) controller.abort();
-      if (orb) { orb.setActivity('idle'); orb.morphTo(0); }
       toggle.focus({ preventScroll: true });
     }
   }
@@ -158,14 +152,12 @@
     bubble.setAttribute('data-pending', '');
     busy = true;
     controller = new AbortController();
-    if (orb) orb.setActivity('thinking');
 
     var reply = '';
     try {
       await AI.respond(messages.slice(), {
         signal: controller.signal,
         onToken: function (chunk) {
-          if (!reply && orb) orb.setActivity('speaking');
           reply += chunk;
           renderText(bubble, reply);
           thread.scrollTop = thread.scrollHeight;
@@ -190,7 +182,6 @@
       thread.scrollTop = thread.scrollHeight;
       busy = false;
       controller = null;
-      if (orb) orb.setActivity('idle');
     }
   });
 

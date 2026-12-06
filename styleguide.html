@@ -37,7 +37,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&family=Roboto+Condensed:wght@500;700&family=Roboto+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=4a481caa">
+<link rel="stylesheet" href="assets/css/style.css?v=982f7968">
 <link rel="stylesheet" href="assets/css/swiss.css?v=355cb10b">
 <style>
   /* Guide scaffolding only. Every specimen below uses the site's own
@@ -340,7 +340,6 @@
       <header><h3>AI warmth</h3><p>The About chat adds no colour of its own. At rest the sunburst is Line strong grey, so it sits quietly beside the field; the only warmth is the sparkle, which sits between Orange and Yellow and lights the dots under the cursor. Both are fills only, never text.</p></header>
       <div class="sg-demo sg-swatches">
         <div class="sg-sw"><i style="background:#F2AE3C"></i><b>Sparkle</b><span class="sg-meta">.chat-cta svg · chat-orb.js SPARKLE #F2AE3C</span></div>
-        <div class="sg-sw"><i style="background:#CFCFD2"></i><b>Sunburst</b><span class="sg-meta">chat-orb.js ORANGE #CFCFD2 (Line strong)</span></div>
         <div class="sg-sw"><i style="background:linear-gradient(90deg,#16151A,#CFCFD2)"></i><b>Ink → sunburst</b><span class="sg-meta">portrait dots fade to grey as they morph</span></div>
         <div class="sg-sw"><i style="background:radial-gradient(circle,#F2AE3C 0,#F2AE3C 18%,#CFCFD2 72%)"></i><b>Sunburst → sparkle</b><span class="sg-meta">dots under the cursor, strongest at its centre</span></div>
       </div>
@@ -816,17 +815,16 @@
     </div>
 
     <div class="sg-row">
-      <header><h3>Talk to my AI</h3><p>The portrait above is the chat. Press Talk to my AI: every dot heads for its nearest sunburst dot, swelling and fading to grey, with a gentle turn round the centre that unwinds as the dots land, while the circle shrinks to a 56px sphere and docks inline, to the left of the field that opens left to right. The sphere is centred, both ways, in the space between the page's left edge and the field, and stays centred on the field as the thread grows. It turns slowly and breathes about every five seconds, ripples while it thinks, and settles as the reply streams in. Under the cursor its dots step aside and light up in the sparkle colour, easing back to grey when the pointer leaves. The × or Esc plays it all backwards and hands focus back to the button.</p></header>
+      <header><h3>Talk to my AI</h3><p>The portrait above is the chat. Press Talk to my AI: the button folds away, the field opens left to right, and the face shrinks and slides straight onto the field's ×, its circular crop landing on the button's ring. In the last beat the face fades as the × fades in, so the portrait becomes the close button. The face follows the × as the thread grows. The × or Esc plays it backwards: the × lets go, the face grows back out of it, and focus returns to the button.</p></header>
       <div class="sg-demo">
         <ul class="sg-rules">
-          <li><b>One move, two directions.</b> Opening and closing share a .95s <code>--ease-in-out</code> clock: the morph, the shrink and slide into the dock, the button folding away, the field's clip-path reveal and its step to the right all land together, and closing runs the same path in reverse.</li>
-          <li><b>Docked, not stacked.</b> The sphere stays in flow but gives back all its height, so it takes no room in the column. chat.js measures the dock (<code>--dock-x</code>, <code>--dock-y</code>, <code>--dock-s</code>, <code>--dock-mb</code>) and the field only steps right (<code>--dock-gap</code>) when that space is too narrow to leave 16px either side of the sphere.</li>
-          <li><b>Grey until touched.</b> The sunburst is a quiet Line strong grey so the conversation leads. The sparkle colour appears only where the cursor is, fading out over a 40 unit radius (the circle is 112), and only once the sphere has fully bloomed.</li>
-          <li><b>Activity, not decoration.</b> The sunburst's energy is 1 while thinking, .45 while speaking and 0 at rest, so its ripple tracks what the AI is actually doing.</li>
-          <li><b>Reduced motion.</b> The morph shortens to 500ms, the turn, breathing and gather stop, and messages appear without rising. The cursor push stays, because it answers the visitor.</li>
+          <li><b>One move, two directions.</b> Opening and closing share a .95s <code>--ease-in-out</code> clock: the shrink and slide onto the ×, the button folding away and the field's clip-path reveal all land together, and closing runs the same path in reverse.</li>
+          <li><b>The face is the close button.</b> No second shape: the portrait itself docks on the ×. chat.js measures the dock (<code>--dock-x</code>, <code>--dock-y</code>, <code>--dock-s</code>, <code>--dock-mb</code>) from the button's layout box, and the circle stays in flow but gives back all its height, so it takes no room in the column.</li>
+          <li><b>Hand over in the last beat.</b> The face fades and the × appears over .2s once the move has landed (.8s in); on close the × fades first and the face is visible for the whole trip back.</li>
+          <li><b>Reduced motion.</b> The move and the hand over are instant, the gather stops, and messages appear without rising. The cursor push stays, because it answers the visitor.</li>
           <li><b>This demo is offline.</b> The guide runs the site's real chat.js and chat-orb.js, but replies come from a canned stand-in for chat-ai.js, so nothing is sent to the chat Worker.</li>
         </ul>
-        <span class="sg-meta">[data-state="open"] · morphTo(2) · dock 56px, EDGE 16px · HEAT_R 40 · .chat-cta-row 1fr → 0fr · .chat-inner clip-path inset(0 100% 0 0) → 0 · setActivity('thinking' | 'speaking' | 'idle')</span>
+        <span class="sg-meta">[data-state="open"] · dock onto .composer-close · face opacity 1 → 0, × 0 → 1 at +.8s · .chat-cta-row 1fr → 0fr · .chat-inner clip-path inset(0 100% 0 0) → 0</span>
       </div>
     </div>
 
@@ -1128,6 +1126,6 @@
   };
 </script>
 <script src="assets/js/chat-orb.js?v=2faaacff" defer></script>
-<script src="assets/js/chat.js?v=e5f37242" defer></script>
+<script src="assets/js/chat.js?v=cd50b4fb" defer></script>
 </body>
 </html>
