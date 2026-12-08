@@ -608,36 +608,50 @@ section{ position:relative; }
 
 /* ---- About chat (chat.js, chat-orb.js, chat-ai.js) ----------
    The portrait doubles as the chat: "Talk to my AI" starts a
-   session, the text field opens left to right underneath and the
-   face shrinks onto its × to become the close button. The column,
+   session and the text field fades in where the face was. The column,
    not the circle, is what sticks now, so the field travels with it. */
 .about .assistant{ position:sticky; top:104px; max-width:420px; margin-inline:auto; width:100%; }
 .about .assistant .portrait{ position:relative; top:auto; }
 .about .assistant{ container-type:inline-size; }
-/* In a session the face shrinks onto the field's × and becomes it.
-   chat.js measures the dock (--dock-x/-y/-s/-mb) so the face lands on the
-   button as the thread grows; the negative margin gives back all the
-   height the circle had, so it takes no room in the column. The face
-   travels on the field's .95s clock, then hands over in the last beat:
-   the face fades as the × fades in. Closing runs it backwards: the ×
-   lets go first and the face grows back out of it. */
+/* In a session the face fades out and the field fades in where the face
+   was: the portrait and its button row share one cell with the panel, so
+   nothing moves. Closing is the same fade the other way. The outgoing side
+   goes first (.3s) and the incoming side follows, so the two never overlap. */
+.about .assistant{ display:grid; grid-template-columns:minmax(0,1fr); align-content:start; }
+/* chat.js holds the column at the showing side's height; the text below
+   follows it. Opening, the column shrinks once the face is gone; closing,
+   it grows right away so the face has room as it fades back. */
+.about .assistant.is-sized{ transition:height .5s var(--ease-in-out); }
+.about .assistant.is-sized.is-switching[data-state="open"]{ transition-delay:.3s; }
+.about .assistant > .portrait{ grid-area:1 / 1; align-self:start; width:100%; }   /* full width, its aspect ratio sets the height (a grid would not stretch it) */
+.about .assistant > .chat-cta-row{ grid-area:2 / 1; }
+.about .assistant > .chat-panel{ grid-area:1 / 1 / 3 / 2; align-self:start; z-index:1; }
+/* !important: the reveal script writes an inline transition-delay on the circle */
 .js .about .assistant .portrait.orb{
-  transform-origin:0 0;
-  transition:opacity .78s var(--ease-out), transform .78s var(--ease-out),
-             scale .95s var(--ease-in-out), translate .95s var(--ease-in-out),
-             margin-bottom .95s var(--ease-in-out);
+  transition:opacity .35s ease .3s, transform .78s var(--ease-out);
+  transition-delay:.3s, 0s !important;
 }
 .about .assistant[data-state="open"] .portrait.orb{
-  scale:var(--dock-s, .06);
-  translate:var(--dock-x, 0px) var(--dock-y, 0px);
-  margin-bottom:var(--dock-mb, 0px);
-  opacity:0; pointer-events:none;   /* the × underneath takes the clicks */
-  transition:opacity .2s ease .8s, transform .78s var(--ease-out),
-             scale .95s var(--ease-in-out), translate .95s var(--ease-in-out),
-             margin-bottom .95s var(--ease-in-out);
+  opacity:0; pointer-events:none;
+  transition:opacity .3s ease, transform .78s var(--ease-out);
+  transition-delay:0s !important;
 }
-.js .about .assistant .orb.has-dots ~ .chat-panel .composer-close{ opacity:0; transition:border-color .15s ease, color .15s ease, opacity .15s ease; }
-.js .about .assistant[data-state="open"] .orb.has-dots ~ .chat-panel .composer-close{ opacity:1; transition:border-color .15s ease, color .15s ease, opacity .2s ease .8s; }
+.about .assistant .chat-cta-row{ transition:opacity .35s ease .3s, visibility 0s; }
+.about .assistant[data-state="open"] .chat-cta-row{
+  grid-template-rows:1fr; opacity:0; visibility:hidden;
+  transition:opacity .3s ease, visibility 0s linear .3s;
+}
+.about .chat-panel{
+  grid-template-rows:1fr; opacity:0; visibility:hidden;
+  transition:opacity .3s ease, visibility 0s linear .3s;
+}
+.about .assistant[data-state="open"] .chat-panel{
+  opacity:1; visibility:visible;
+  transition:opacity .35s ease .3s, visibility 0s linear .3s;
+}
+.about .chat-inner,.about .assistant[data-state="open"] .chat-inner{ clip-path:none; transition:none; }
+.about .chat-inner::before{ display:none; }   /* the field sits where the face's top edge was */
+.about .chat-inner > *,.about .assistant[data-state="open"] .chat-inner > *{ opacity:1; transform:none; transition:none; }
 /* The canvas draws its own circular crop (and is 1.4× the circle so the
    gather can arrive through the rim), so the frame itself stops clipping. */
 .portrait.orb{ border-color:transparent; }   /* no outline: the circle is only the crop */
@@ -1469,9 +1483,9 @@ body.intro-running .mq-track{ animation-play-state:paused; }
   .blob{ animation:none; }
   .contact-cta .btn[data-contact-open]{ transition-delay:0s !important; }
   .portrait-intro{ display:none; }
-  /* the face hands over to the × at once, without waiting for a move that no longer runs */
+  /* the face and the field swap at once */
   .js .about .assistant[data-state="open"] .portrait.orb[data-rv]{ opacity:0 !important; }
-  .about .assistant .portrait.orb,.about .assistant .composer-close{ transition-delay:0s !important; }
+  .js .about .assistant[data-state] .portrait.orb,.about .assistant .chat-cta-row,.about .chat-panel{ transition-delay:0s !important; }
 }
 @media print{
   .hdr,.drawer,#progress,#curtain,.scroll-hint,.marquee{ display:none !important; }

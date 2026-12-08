@@ -5,10 +5,9 @@
    view, dots shoulder away from the cursor, a click replays the
    gather), drawn by DotOrb (chat-orb.js).
 
-   "Talk to my AI" under the portrait starts a session: the face
-   shrinks onto the × of the text field, which opens left to right
-   underneath, and becomes that button. The × in the field, or Esc,
-   ends it and the face grows back out of it.
+   "Talk to my AI" under the portrait starts a session: the face fades
+   out and the text field fades in in its place. The × in the field, or
+   Esc, ends it with the same fade the other way.
 
    The <img> stays as the source of truth: alt text, print, and what
    shows if the canvas cannot start.
@@ -64,31 +63,26 @@
   }
   root.classList.add('is-ready');
 
-  // ---------- Dock ----------
-  // In a session the face shrinks straight onto the field's × and hands
-  // over to it: the circle crop becomes the button's ring. Its box stays in
-  // flow (margin gives the height back), so the target is measured here in
-  // layout terms (offsets ignore the reveal's transforms): scale the circle
-  // to the button's size and move its top-left onto the button's.
-  function dock() {
+  // ---------- Height ----------
+  // The face and the field share one spot but not one size, so the column
+  // is held at the height of whichever is showing and CSS eases between
+  // the two: the text under it slides instead of jumping. It follows the
+  // thread too, as messages arrive.
+  var ctaRow = root.querySelector('.chat-cta-row');
+  function size() {
     if (!orbEl) return;
-    var w = orbEl.offsetWidth;
-    if (!w || !closeBtn.offsetWidth) return;
-    // where the field sits once the panel is open: the circle gives back its
-    // height and the button row folds, so the panel starts where the circle does
-    var fieldTop = form.offsetTop - panel.offsetTop;
-    var x = form.offsetLeft + form.clientLeft + closeBtn.offsetLeft - orbEl.offsetLeft;
-    var y = fieldTop + form.clientTop + closeBtn.offsetTop;
-    root.style.setProperty('--dock-s', (closeBtn.offsetWidth / w).toFixed(4));
-    root.style.setProperty('--dock-x', x + 'px');
-    root.style.setProperty('--dock-y', y + 'px');
-    root.style.setProperty('--dock-mb', -orbEl.offsetHeight + 'px');
+    var bottom = open ? panel.offsetTop + panel.offsetHeight
+                      : ctaRow.offsetTop + ctaRow.offsetHeight;
+    root.style.height = (bottom - orbEl.offsetTop) + 'px';
   }
-  dock();
-  window.addEventListener('resize', dock);
-  if ('ResizeObserver' in window) {
-    var ro = new ResizeObserver(dock);
-    ro.observe(root); ro.observe(thread); ro.observe(form);
+  if (orbEl) {
+    size();
+    requestAnimationFrame(function () { root.classList.add('is-sized'); });
+    window.addEventListener('resize', size);
+    if ('ResizeObserver' in window) {
+      var ro = new ResizeObserver(size);
+      ro.observe(orbEl); ro.observe(ctaRow); ro.observe(panel);
+    }
   }
 
   // ---------- Session ----------
@@ -98,10 +92,14 @@
     root.dataset.state = open ? 'open' : 'closed';
     toggle.setAttribute('aria-expanded', String(open));
     panel.inert = !open;
+    // the open switch waits for the face to fade before the column shrinks
+    root.classList.toggle('is-switching', open);
+    clearTimeout(root._sw);
+    root._sw = setTimeout(function () { root.classList.remove('is-switching'); }, 850);
+    size();
 
     if (open) {
-      dock();
-      setTimeout(function () { if (open) input.focus({ preventScroll: true }); }, 420);
+      setTimeout(function () { if (open) input.focus({ preventScroll: true }); }, 320);
     } else {
       if (controller) controller.abort();
       toggle.focus({ preventScroll: true });
