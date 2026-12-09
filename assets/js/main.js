@@ -895,27 +895,16 @@
   }
 
   /* ----------------------------------------------------------
-     18. Labs in the hero — one Movements piece a week, in turn, shown
-         in its embed mode: unscaled, cropped to the middle, no sound,
-         with its pointer interactions. Weeks start Monday 00:00 UTC, so
-         every visitor sees the same piece; the rotation began with
-         Michigan Ave the week of 5 October 2026. Every width: beside the
-         lead on wide screens, above it in the column below 1000px.
+     18. Labs in the hero — Australian Stars, shown in its embed mode:
+         unscaled, cropped to the middle, no sound, with its pointer
+         interactions. Every width: beside the lead on wide screens,
+         above it in the column below 1000px.
      ---------------------------------------------------------- */
   function heroLab() {
     var box = $('.hero-lab');
     if (!box) return;
     var frame = $('iframe', box);
-    var LABS = [
-      ['michigan-ave.html', 'Michigan Ave'],
-      ['movements.html', 'Overcast'],
-      ['movements-rain.html', 'Rain on grass'],
-      ['caterpillar.html', 'Caterpillar']
-    ];
-    var WEEK = 7 * 24 * 3600 * 1000;
-    var FIRST = Date.UTC(2026, 9, 5);   // Monday 5 October 2026
-    var week = Math.max(0, Math.floor((Date.now() - FIRST) / WEEK));
-    var lab = LABS[week % LABS.length];
+    var lab = ['australian-stars.html', 'Australian Stars'];
     frame.title = 'PonceDesign Labs: ' + lab[1];
     frame.src = 'PortraitProject/' + lab[0] + '?embed';
   }
