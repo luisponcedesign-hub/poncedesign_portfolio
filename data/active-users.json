@@ -1,18 +1,18 @@
 {
-  "value": 266,
-  "change": 28.5,
+  "value": 281,
+  "change": 45.6,
   "countries": {
-    "US": 168,
+    "US": 181,
     "SG": 47,
     "GB": 8,
     "NL": 5,
     "ES": 4,
     "IN": 4,
+    "PH": 3,
     "VN": 3,
     "BD": 2,
     "CN": 2,
     "CO": 2,
-    "PH": 2,
     "AL": 1,
     "BO": 1,
     "BR": 1,
@@ -24,8 +24,9 @@
     "ID": 1,
     "IE": 1,
     "JP": 1,
+    "PL": 1,
     "TW": 1
   },
   "period": "last 30 days",
-  "updated": "2026-12-08T18:12Z"
+  "updated": "2026-12-09T20:46Z"
 }
