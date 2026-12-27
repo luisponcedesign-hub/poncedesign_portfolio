@@ -41,6 +41,12 @@
   pickInk();
   document.addEventListener("themechange", pickInk);
 
+  // Dark mode also prints the face coarser: dots NIGHT_DOT times bigger, on a
+  // hex grid NIGHT_STEP apart (portrait units; the authored grid is 13).
+  // NIGHT_STEP has to stay above the biggest dot's width, 13.5 x NIGHT_DOT,
+  // or the dots touch.
+  const NIGHT_DOT = 2, NIGHT_STEP = 31;
+
   // portrait-about.js constants, kept identical
   const GATHER = 3.4, SPIN = 0.55;
   const MOUSE_R = 253, MOUSE_PUSH = 56;      // composition units
@@ -58,6 +64,31 @@
   const hash = (i, s) => { const v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return v - Math.floor(v); };
 
   // ---------- Shapes (design space, centred on 0,0) ----------
+
+  // The same portrait, same size, in fewer and bigger dots. Each new dot reads
+  // the ink around it; the inkiest spots then get the biggest dots, following
+  // the authored spread of sizes so the face keeps its contrast.
+  function coarsen(D) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const [x, y] of D.dots) {
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+      y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    const row = NIGHT_STEP * Math.sqrt(3) / 2, reach = NIGHT_STEP * 0.525;
+    const cells = [];
+    for (let j = 0, y = y0; y <= y1; y += row, j++) {
+      for (let x = x0 + (j % 2 ? NIGHT_STEP / 2 : 0); x <= x1; x += NIGHT_STEP) {
+        let ink = 0;
+        for (const d of D.dots) if (Math.hypot(d[0] - x, d[1] - y) < reach) ink += d[2] * d[2];
+        if (ink > 0) cells.push({ x, y, ink });
+      }
+    }
+    const sizes = D.dots.map((d) => d[2]).sort((a, b) => a - b);
+    cells.sort((a, b) => a.ink - b.ink);
+    const dots = cells.map((c, i) =>
+      [c.x, c.y, NIGHT_DOT * sizes[Math.round(i / Math.max(1, cells.length - 1) * (sizes.length - 1))]]);
+    return { w: D.w, h: D.h, dots };
+  }
 
   function buildFace(D) {
     // Same fit as `.portrait img { object-fit: contain; transform: scale(1.12) translateY(2%) }`
@@ -138,12 +169,17 @@
       // cursor (eased like the site: chased position, ramped strength)
       this.mouse = { x: 0, y: 0, ex: 0, ey: 0, s: 0, want: 0, seen: false };
 
-      const face = buildFace(dotData);
-      this.face = face;
+      const faces = {};               // each theme's dots, built the first time it shows
+      const pickFace = () => {
+        const key = DARK ? "dark" : "light";
+        return (this.face = faces[key] || (faces[key] = buildFace(DARK ? coarsen(dotData) : dotData)));
+      };
+      const face = pickFace();
       this.mouseR = MOUSE_R * face.unit;
       this.mousePush = MOUSE_PUSH * face.unit;
       this.sun = buildSun();
       this.buildParticles();
+      document.addEventListener("themechange", () => { pickFace(); this.buildParticles(); });
 
       // pre-built list for the fully bloomed state
       this.sunOnly = this.sun.map((s) => ({ f: null, sx: s.x, sy: s.y, sr: s.r, d: 0, spin: 0, sd: Math.hypot(s.x, s.y) / 58 }));
