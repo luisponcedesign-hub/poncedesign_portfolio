@@ -97,12 +97,12 @@ to the original warm look.
 
 ### Dark mode
 
-The toggle left of "Let's talk" sets `data-theme="dark"` on `<html>` and remembers it in
-`localStorage`. Light is the default. The palette is the *Dark mode* block at the end of
+Dark is the default: every page ships with `data-theme="dark"` on `<html>`. The toggle left
+of "Let's talk" adds or removes it and remembers the choice in `localStorage`. The palette is the *Dark mode* block at the end of
 `assets/css/swiss.css`: the same tokens with new values, plus fixes for artwork that
-assumes white paper. An inline script in every `<head>` applies the saved theme before
-first paint, so any new page needs that script and the toggle button (copy both from
-`services.html`). Scripts that draw their own colours listen for the `themechange` event.
+assumes white paper. An inline script in every `<head>` applies a saved light theme
+before first paint, so any new page needs the attribute, that script and the toggle button
+(copy all three from `services.html`). Scripts that draw their own colours listen for the `themechange` event.
 PonceDesign Labs is black already and has no toggle.
 
 ## Ideas sandbox

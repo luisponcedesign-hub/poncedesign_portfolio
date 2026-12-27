@@ -976,7 +976,7 @@
     var fades = 0;
 
     function saved() {
-      try { return localStorage.getItem('theme') === 'dark'; } catch (e) { return null; }
+      try { return localStorage.getItem('theme') !== 'light'; } catch (e) { return null; }
     }
     function set(dark) {
       var was = root.dataset.theme === 'dark';
@@ -1010,7 +1010,7 @@
         fade(function () { set(dark); });
       });
     });
-    addEventListener('storage', function (e) { if (e.key === 'theme') set(e.newValue === 'dark'); });
+    addEventListener('storage', function (e) { if (e.key === 'theme') set(e.newValue !== 'light'); });
     // back/forward cache: the page returns as it was left, not as it is now
     addEventListener('pageshow', function (e) {
       var dark = saved();
