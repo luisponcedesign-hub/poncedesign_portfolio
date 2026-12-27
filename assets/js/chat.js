@@ -55,6 +55,7 @@
         orb.T = 3.4;   // settled portrait
         orb.draw();
       }
+      document.addEventListener('themechange', function () { orb.draw(); });   // repaint settled dots in the new ink
     } catch (err) {
       console.error(err);
       orb = null;

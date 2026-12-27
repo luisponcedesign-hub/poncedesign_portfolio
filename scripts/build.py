@@ -422,7 +422,11 @@ def case_page(p, prev_p, next_p):
 <meta charset="utf-8">
 {SECURITY_META}
 {ANALYTICS}
-<script>document.documentElement.className += ' js';</script>
+<script>
+  document.documentElement.className += ' js';
+  // Saved theme, set before first paint so a dark page never flashes white.
+  try {{ if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; }} catch (e) {{}}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(p['title'])} · {esc(p['client'])} · Luis Ponce de León</title>
 <meta name="description" content="{desc}">
@@ -463,12 +467,18 @@ def case_page(p, prev_p, next_p):
       <a href="../index.html#about">About</a>
       <a href="../index.html#contact">Contact</a>
     </nav>
-    <a class="btn" href="mailto:luisponcedesign@gmail.com" data-contact-open>
-      Let's talk <span class="arw" aria-hidden="true">→</span>
-    </a>
-    <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
-      <span></span><span></span><span></span>
-    </button>
+    <div class="hdr-end">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Dark mode" aria-pressed="false">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+      </button>
+      <a class="btn" href="mailto:luisponcedesign@gmail.com" data-contact-open>
+        Let's talk <span class="arw" aria-hidden="true">→</span>
+      </a>
+      <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </div>
 </header>
 

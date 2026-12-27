@@ -13,7 +13,11 @@
 
   gtag('config', 'G-1WZB2EXJCT');
 </script>
-<script>document.documentElement.className += ' js';</script>
+<script>
+  document.documentElement.className += ' js';
+  // Saved theme, set before first paint so a dark page never flashes white.
+  try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Style guide · PonceDesign</title>
 <meta name="description" content="The PonceDesign style guide: colour, type, layout, motion and every UI component on poncedesign.com, rendered from the site's own stylesheets.">
@@ -37,8 +41,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&family=Roboto+Condensed:wght@500;700&family=Roboto+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=6036a6a3">
-<link rel="stylesheet" href="assets/css/swiss.css?v=355cb10b">
+<link rel="stylesheet" href="assets/css/style.css?v=d082b82b">
+<link rel="stylesheet" href="assets/css/swiss.css?v=41517b73">
 <style>
   /* Guide scaffolding only. Every specimen below uses the site's own
      classes from style.css + swiss.css, so this page can't drift from them. */
@@ -125,7 +129,7 @@
 
   /* layout */
   .sg-cols{ display:grid; grid-template-columns:repeat(12,1fr); gap:clamp(8px,1.4vw,18px); }
-  .sg-cols span{ height:72px; background:var(--orange-soft); border:1px solid #f7d2b4; }
+  .sg-cols span{ height:72px; background:var(--orange-soft); border:1px solid var(--orange); }
   .sg-scale{ display:grid; gap:10px; }
   .sg-scale div{ display:grid; grid-template-columns:120px 1fr; align-items:center; gap:18px; }
   .sg-scale i{ display:block; height:10px; background:var(--ink); }
@@ -229,13 +233,18 @@
       <a href="#forms">Forms</a>
     </nav>
 
-    <a class="btn" href="./">
-      Back to site <span class="arw" aria-hidden="true">→</span>
-    </a>
-
-    <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
-      <span></span><span></span><span></span>
-    </button>
+    <div class="hdr-end">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Dark mode" aria-pressed="false">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+      </button>
+      <a class="btn" href="./">
+        Back to site <span class="arw" aria-hidden="true">→</span>
+      </a>
+      <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -271,16 +280,16 @@
       <section class="a11y-part" aria-labelledby="a11y-c">
         <h3 id="a11y-c">Colour contrast</h3>
         <ul class="a11y-list" data-a11y-contrast>
-          <li data-fg="--ink" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--ink);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Ink on white</b><i>Headlines, titles</i></span><span class="a11y-ratio">19.28:1</span><b class="a11y-pass">Pass</b></li>
-          <li data-fg="--ink-2" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--ink-2);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Ink 2 on white</b><i>Body copy, leads</i></span><span class="a11y-ratio">11.32:1</span><b class="a11y-pass">Pass</b></li>
-          <li data-fg="--ink-3" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--ink-3);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Ink 3 on white</b><i>Nav, filter tabs, labels, captions, footer</i></span><span class="a11y-ratio">5.30:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--ink" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--ink);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Ink on background</b><i>Headlines, titles</i></span><span class="a11y-ratio">19.28:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--ink-2" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--ink-2);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Ink 2 on background</b><i>Body copy, leads</i></span><span class="a11y-ratio">11.32:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--ink-3" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--ink-3);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Ink 3 on background</b><i>Nav, filter tabs, labels, captions, footer</i></span><span class="a11y-ratio">5.30:1</span><b class="a11y-pass">Pass</b></li>
           <li data-fg="--ink-3" data-bg="--bg-tint" data-need="4.5"><span class="a11y-aa" style="color:var(--ink-3);background:var(--bg-tint)">Aa</span><span class="a11y-pair"><b>Ink 3 on tint</b><i>Figure captions, tags</i></span><span class="a11y-ratio">4.81:1</span><b class="a11y-pass">Pass</b></li>
-          <li data-fg="--orange-deep" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--orange-deep);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Orange deep on white</b><i>Small orange labels, counts, hover states</i></span><span class="a11y-ratio">4.78:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--orange-deep" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--orange-deep);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Orange deep on background</b><i>Small orange labels, counts, hover states</i></span><span class="a11y-ratio">4.78:1</span><b class="a11y-pass">Pass</b></li>
           <li data-fg="--danger" data-bg="--danger-soft" data-need="4.5"><span class="a11y-aa" style="color:var(--danger);background:var(--danger-soft)">Aa</span><span class="a11y-pair"><b>Danger on danger soft</b><i>Form errors</i></span><span class="a11y-ratio">5.71:1</span><b class="a11y-pass">Pass</b></li>
-          <li data-fg="--ok" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--ok);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Positive on white</b><i>Upward trends</i></span><span class="a11y-ratio">5.32:1</span><b class="a11y-pass">Pass</b></li>
-          <li data-fg="--muted" data-bg="--bg" data-need="3"><span class="a11y-aa" style="color:var(--muted);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Muted on white</b><i>Chevrons, the wordmark and the chat's close icon only</i><span class="a11y-note">No longer used for text. Small labels moved to --ink-3.</span></span><span class="a11y-ratio">3.43:1</span><b class="a11y-pass">Pass</b></li>
-          <li data-fg="--orange" data-bg="--bg" data-need="3"><span class="a11y-aa" style="color:var(--orange);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Orange on white</b><i>Contact headline, menu hover: large type only</i><span class="a11y-note">Large text needs 3:1. Small labels moved to --orange-deep.</span></span><span class="a11y-ratio">3.37:1</span><b class="a11y-pass">Pass</b></li>
-          <li data-fg="--orange" data-bg="--bg" data-need="3"><span class="a11y-aa" style="color:var(--orange);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Focus ring on white</b><i>Keyboard focus outline</i><span class="a11y-note">Non text contrast needs 3:1.</span></span><span class="a11y-ratio">3.37:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--ok" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--ok);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Positive on background</b><i>Upward trends</i></span><span class="a11y-ratio">5.32:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--muted" data-bg="--bg" data-need="3"><span class="a11y-aa" style="color:var(--muted);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Muted on background</b><i>Chevrons, the wordmark and the chat's close icon only</i><span class="a11y-note">No longer used for text. Small labels moved to --ink-3.</span></span><span class="a11y-ratio">3.43:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--orange" data-bg="--bg" data-need="3"><span class="a11y-aa" style="color:var(--orange);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Orange on background</b><i>Contact headline, menu hover: large type only</i><span class="a11y-note">Large text needs 3:1. Small labels moved to --orange-deep.</span></span><span class="a11y-ratio">3.37:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--orange" data-bg="--bg" data-need="3"><span class="a11y-aa" style="color:var(--orange);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Focus ring on background</b><i>Keyboard focus outline</i><span class="a11y-note">Non text contrast needs 3:1.</span></span><span class="a11y-ratio">3.37:1</span><b class="a11y-pass">Pass</b></li>
         </ul>
       </section>
 
@@ -333,6 +342,24 @@
         <div class="sg-sw"><i style="background:var(--ok)"></i><b>Positive</b><span class="sg-meta">--ok #1D7A4C</span></div>
         <div class="sg-sw"><i style="background:var(--danger)"></i><b>Danger</b><span class="sg-meta">--danger #B3261E</span></div>
         <div class="sg-sw"><i style="background:var(--danger-soft)"></i><b>Danger soft</b><span class="sg-meta">--danger-soft #FDECEA</span></div>
+      </div>
+    </div>
+
+    <div class="sg-row">
+      <header><h3>Dark mode</h3><p>The same tokens, re-inked from a night street map of Portland. Orange is still the accent, lifted for contrast. Every swatch and the report card on this page follow the theme: use the toggle to see them change.</p></header>
+      <div class="sg-demo sg-swatches">
+        <div class="sg-sw"><i style="background:#1E262B"></i><b>Land</b><span class="sg-meta">--bg, --surface · #1E262B</span></div>
+        <div class="sg-sw"><i style="background:#DEDDD8"></i><b>Street labels</b><span class="sg-meta">--ink · #DEDDD8</span></div>
+        <div class="sg-sw"><i style="background:#A6B1C4"></i><b>Roads</b><span class="sg-meta">--ink-3 · #A6B1C4</span></div>
+        <div class="sg-sw"><i style="background:#54636F"></i><b>Side streets</b><span class="sg-meta">--line-strong · #54636F</span></div>
+        <div class="sg-sw"><i style="background:#15224D"></i><b>River</b><span class="sg-meta">--river · #15224D, overlays and footage</span></div>
+        <div class="sg-sw"><i style="background:#63BDB9"></i><b>Parks</b><span class="sg-meta">--ok · #63BDB9</span></div>
+        <div class="sg-sw"><i style="background:#5B2BE0"></i><b>Marker</b><span class="sg-meta">--marker · #5B2BE0, text selection only</span></div>
+        <div class="sg-sw"><i style="background:#F27A2A"></i><b>Orange</b><span class="sg-meta">--orange · #F27A2A</span></div>
+        <div class="sg-sw"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Dark mode" aria-pressed="false">
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+        </button><b>Theme toggle</b><span class="sg-meta">.theme-toggle</span></div>
       </div>
     </div>
 
@@ -969,6 +996,7 @@
       el.textContent = ok ? 'Pass' : 'Fail';
     }
 
+    function run() {
     var pass = 0, total = 0;
     card.querySelectorAll('[data-a11y-contrast] li').forEach(function (li) {
       var r = ratio(root.getPropertyValue(li.dataset.fg), root.getPropertyValue(li.dataset.bg));
@@ -1012,6 +1040,28 @@
     });
 
     card.querySelector('[data-a11y-score]').textContent = pass + '/' + total;
+    }
+    run();
+    document.addEventListener('themechange', run);   // each theme is graded on its own tokens
+  })();
+</script>
+<script>
+  // Token swatches name the value on screen, so they follow the theme.
+  (function () {
+    var root = getComputedStyle(document.documentElement), tags = [];
+    document.querySelectorAll('.sg-sw .sg-meta').forEach(function (el) {
+      var m = /^(--[\w-]+) #/.exec(el.textContent);
+      if (m) tags.push([el, m[1]]);
+    });
+    function label() {
+      tags.forEach(function (t) {
+        var v = root.getPropertyValue(t[1]).trim().toUpperCase();
+        if (v.length === 4) v = v.replace(/[0-9A-F]/g, '$&$&');
+        t[0].textContent = t[1] + ' ' + v;
+      });
+    }
+    label();
+    document.addEventListener('themechange', label);
   })();
 </script>
 <script>
@@ -1099,8 +1149,8 @@
     }
   })();
 </script>
-<script src="assets/js/main.js?v=246fd76c"></script>
-<script src="assets/js/craft-lines.js?v=a10bc109" defer></script>
+<script src="assets/js/main.js?v=98d3323c"></script>
+<script src="assets/js/craft-lines.js?v=38e71485" defer></script>
 <script src="assets/js/portrait-dots.js?v=2ac58e4b" defer></script>
 <script>
   // Stand-in for chat-ai.js: the guide demos the real chat.js and DotOrb
@@ -1125,7 +1175,7 @@
     }
   };
 </script>
-<script src="assets/js/chat-orb.js?v=2faaacff" defer></script>
-<script src="assets/js/chat.js?v=72e69282" defer></script>
+<script src="assets/js/chat-orb.js?v=3a05bc5c" defer></script>
+<script src="assets/js/chat.js?v=e5225183" defer></script>
 </body>
 </html>

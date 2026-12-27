@@ -95,6 +95,16 @@ only for labels and active states. It overrides tokens and surface rules only, s
 structure and behaviour still come from `style.css`. Delete its `<link>` to fall back
 to the original warm look.
 
+### Dark mode
+
+The toggle left of "Let's talk" sets `data-theme="dark"` on `<html>` and remembers it in
+`localStorage`. Light is the default. The palette is the *Dark mode* block at the end of
+`assets/css/swiss.css`: the same tokens with new values, plus fixes for artwork that
+assumes white paper. An inline script in every `<head>` applies the saved theme before
+first paint, so any new page needs that script and the toggle button (copy both from
+`services.html`). Scripts that draw their own colours listen for the `themechange` event.
+PonceDesign Labs is black already and has no toggle.
+
 ## Ideas sandbox
 
 `/ideas/` holds unlisted design experiments (noindex, disallowed in `robots.txt`,

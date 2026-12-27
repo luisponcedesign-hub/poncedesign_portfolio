@@ -23,10 +23,23 @@
   const PAD = 1.4;                    // canvas is 1.4× the circle so the sunburst can breathe past it
   const TAU = Math.PI * 2;
 
-  const INK = [22, 21, 26];           // #16151A — the site's ink
+  let INK = [22, 21, 26];             // #16151A — the site's ink
   const ACCENT = [232, 99, 11];       // #E8630B — the site's in-flight accent
-  const ORANGE = [207, 207, 210];     // sunburst — #CFCFD2 (--line-strong grey)
+  let ORANGE = [207, 207, 210];       // sunburst — #CFCFD2 (--line-strong grey)
   const SPARKLE = [242, 174, 60];     // #F2AE3C — the "Talk to my AI" sparkle; dots under the cursor
+
+  // Dark mode: the sunburst takes its dark token, --line-strong #54636F, and the
+  // portrait prints in two grays: the big dots, which draw the features, in the
+  // light one, and the small dots between them in the dark one (DIM).
+  const DIM = [98, 107, 113];         // #626B71
+  let DARK = false;
+  function pickInk() {
+    DARK = document.documentElement.dataset.theme === "dark";
+    INK = DARK ? [184, 186, 184] : [22, 21, 26];   // #B8BAB8
+    ORANGE = DARK ? [84, 99, 111] : [207, 207, 210];
+  }
+  pickInk();
+  document.addEventListener("themechange", pickInk);
 
   // portrait-about.js constants, kept identical
   const GATHER = 3.4, SPIN = 0.55;
@@ -68,7 +81,9 @@
       return { x: fx, y: fy, r: r * k, dsx: sx, dsy: sy, h2, accent: h3 > 0.93 };
     });
     const [cx, cy] = T(CX, CY);
-    return { dots, cx, cy, unit: k };
+    const sizes = dots.map((d) => d.r).sort((a, b) => a - b);
+    const small = sizes[Math.floor(sizes.length * 0.45)];   // under this size a dot is dimmed at night
+    return { dots, cx, cy, unit: k, small };
   }
 
   function buildSun() {
@@ -329,16 +344,17 @@
       const tmp = {};
       if (m === 0) {
         // the portrait: two batched fills, ink then accent, as on the site
-        const ink = new Path2D(), acc = new Path2D();
+        const ink = new Path2D(), acc = new Path2D(), dim = new Path2D();
         for (const p of this.particles) {
           if (p.f.r <= 0) continue;
           facePos(p.f, tmp);
           if (tmp.r < this.minR) continue;
-          const path = tmp.accent ? acc : ink;
+          const path = tmp.accent ? acc : DARK && p.f.r < this.face.small ? dim : ink;
           path.moveTo(tmp.x + tmp.r, tmp.y);
           path.arc(tmp.x, tmp.y, tmp.r, 0, TAU);
         }
         ctx.fillStyle = `rgb(${INK})`; ctx.fill(ink);
+        ctx.fillStyle = `rgb(${DIM})`; ctx.fill(dim);
         ctx.fillStyle = `rgb(${ACCENT})`; ctx.fill(acc);
         ctx.restore();
         return;

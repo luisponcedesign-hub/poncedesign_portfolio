@@ -16,6 +16,7 @@
   --grad:linear-gradient(var(--orange), var(--orange));
   --r-sm:0; --r-md:0; --r-lg:0;
   --shadow-sm:none; --shadow-md:none; --shadow-lg:none;
+  --veil:rgba(255,255,255,.94);   /* header once the page scrolls */
 }
 ::selection{ background:var(--orange-deep); color:#fff; }
 
@@ -24,7 +25,7 @@
 #progress{ height:2px; }
 
 /* ---------- Header ---------- */
-.hdr::after{ background:rgba(255,255,255,.94); }
+.hdr::after{ background:var(--veil); }
 .mark .dot{ border-radius:50%; }
 .nav{ gap:28px; }
 .nav a{
@@ -33,6 +34,31 @@
 }
 .nav a::after{ left:0; right:0; bottom:0; height:1px; background:var(--ink); }
 .nav a:hover, .nav a.active{ color:var(--ink); }
+
+/* Theme toggle, left of "Let's talk". A bare line icon like the chat's:
+   it shows the mode a press switches to. main.js stores the choice. */
+.hdr-end{ display:flex; align-items:center; gap:18px; }
+.theme-toggle{
+  display:none; place-items:center; flex:none; width:44px; height:44px; padding:0;
+  color:var(--ink-3); transition:color .18s ease;
+}
+.js .theme-toggle{ display:grid; }   /* it needs JavaScript, so it only shows with it */
+.theme-toggle:hover{ color:var(--orange-deep); }
+.theme-toggle svg{
+  grid-area:1 / 1; width:20px; height:20px; fill:none; stroke:currentColor;
+  stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round;
+  transition:opacity var(--t-med) var(--ease), transform var(--t-med) var(--ease-out);
+}
+.theme-toggle .sun, [data-theme="dark"] .theme-toggle .moon{ opacity:0; transform:rotate(-60deg) scale(.6); }
+[data-theme="dark"] .theme-toggle .sun{ opacity:1; transform:none; }
+/* Pull the toggle out of the header's spacing (44 + 18) so the nav stays centred */
+@media (min-width:1000px){ .hdr-end{ margin-left:-62px; } }
+@media (max-width:860px){ .hdr-end{ gap:4px; } }
+/* The résumé has no header; its toggle shares the back link's row */
+.rsm-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.rsm-top .crumb{ margin-bottom:0; }
+@media print{ .js .theme-toggle, .rsm-top{ display:none; } }
+@media (prefers-reduced-motion:reduce){ .theme-toggle svg{ transition:none; } }
 
 /* ---------- Buttons: MoC tabs ---------- */
 .btn, .btn.lg{
@@ -61,7 +87,7 @@
 .eyebrow::before{ height:1px; }
 
 /* ---------- Clients ---------- */
-.marquee{ background:#fff; }
+.marquee{ background:var(--bg); }
 .marquee::before, .marquee::after{ display:none; }
 .mq-track span::after{ width:4px; height:4px; border-radius:0; background:var(--line-strong); }
 .mq-track img{ opacity:.6; }
@@ -86,7 +112,7 @@
 .card a:hover .shot{ transform:none; border-color:var(--line); }
 .card a:hover .shot img{ transform:none; }   /* links stay still on hover */
 .card .yr{
-  border:0; border-radius:0; background:#fff; backdrop-filter:none;
+  border:0; border-radius:0; background:var(--bg); backdrop-filter:none;
   right:0; top:0; padding:6px 10px;
 }
 .card h3{ background-size:0% 1px; }
@@ -100,7 +126,7 @@
 .reel-sound{ border-radius:0; }
 
 /* ---------- About ---------- */
-.about{ background:#fff; border-block:0; }
+.about{ background:var(--bg); border-block:0; }
 .portrait{ border-radius:50%; }
 
 /* ---------- Contact: flush left ---------- */
@@ -166,8 +192,66 @@ h1, h2, .h2{ font-weight:700; }
 .case-hero h1{ font-weight:700; letter-spacing:-.045em; }
 .blk h2{ font-weight:700; }
 .cover{ border:1px solid var(--line); }
-.fig figcaption{ background:#fff; }
+.fig figcaption{ background:var(--bg); }
 .blk ul.bul li::before{ border-radius:0; width:6px; height:6px; }
 .kpi b, .score-cell b{ font-weight:700; }
 .pager-in > *{ border-radius:0; }
 .facts{ border-top:0; padding-top:0; }
+
+/* ============================================================
+   Dark mode: <html data-theme="dark">
+   The same tokens, re-inked from a night street map of Portland:
+   slate land for the page, pale gray street labels for type, blue
+   grey roads for secondary type and lines, the river for
+   overlays, park teal for positive. Orange is still the accent,
+   lifted for contrast. Screen only, so print stays black on white.
+   ============================================================ */
+@media screen{
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#1E262B; --bg-tint:#28333A; --surface:#1E262B;
+    --ink:#DEDDD8; --ink-2:#C1C2C1; --ink-3:#A6B1C4; --muted:#8290A8;
+    --line:#35424B; --line-strong:#54636F;
+    --orange:#F27A2A; --orange-deep:#FF9A57; --orange-soft:#46321F;
+    --yellow-soft:#2E3126;
+    --danger:#FFA196; --danger-soft:#46282B; --ok:#63BDB9;
+    --veil:rgba(30,38,43,.94);
+    --river:#15224D; --marker:#5B2BE0;
+  }
+  [data-theme="dark"] ::selection{ background:var(--marker); color:#fff; }
+
+  /* Fills that sit on --ink, which is now the light colour */
+  [data-theme="dark"] .skip,
+  [data-theme="dark"] .composer-send{ color:var(--bg); }
+
+  /* Logos are RGB on white: invert, then drop the black out with screen.
+     On hover the half turn puts each brand's own hue back. The moving
+     track is its own layer, so it needs the page colour to blend into. */
+  [data-theme="dark"] .mq-track{ background:var(--bg); }
+  [data-theme="dark"] .mq-track img{ filter:grayscale(1) invert(1); mix-blend-mode:screen; opacity:.75; }
+  [data-theme="dark"] .mq-track a:hover img,
+  [data-theme="dark"] .mq-track a:focus-visible img{ filter:invert(1) hue-rotate(180deg); opacity:1; }
+
+  /* Artwork keeps its own colours; transparent PNGs keep their white paper */
+  [data-theme="dark"] .card .shot img,
+  [data-theme="dark"] .cover img,
+  [data-theme="dark"] .fig img{ background:#fff; }
+  /* The still portrait behind the dots is black on white */
+  [data-theme="dark"] .portrait img{ filter:invert(1) brightness(.72); mix-blend-mode:screen; }
+  [data-theme="dark"] .socials img{ filter:brightness(1.6); }
+
+  /* The footage band runs across the page like the river does */
+  [data-theme="dark"] .motion-bg::after{
+    background:linear-gradient(90deg, rgba(21,34,77,.9) 0%, rgba(21,34,77,.84) 50%, rgba(21,34,77,.6) 100%);
+  }
+  /* the copy runs the full width here, so the wash stays even */
+  @media (max-width:900px){ [data-theme="dark"] .motion-bg::after{ background:rgba(21,34,77,.86); } }
+
+  [data-theme="dark"] #lightbox{ background:rgba(12,18,38,.93); }
+  [data-theme="dark"] .cdlg::backdrop{ background:rgba(12,18,44,.72); }
+  [data-theme="dark"] .cdlg-card{ border-color:var(--line-strong); }
+  [data-theme="dark"] .cfield input:hover,
+  [data-theme="dark"] .cfield textarea:hover{ background:#303D45; }
+  [data-theme="dark"] .cfield input:focus,
+  [data-theme="dark"] .cfield textarea:focus{ background:var(--surface); }
+}

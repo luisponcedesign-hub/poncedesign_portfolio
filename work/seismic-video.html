@@ -13,7 +13,11 @@
 
   gtag('config', 'G-1WZB2EXJCT');
 </script>
-<script>document.documentElement.className += ' js';</script>
+<script>
+  document.documentElement.className += ' js';
+  // Saved theme, set before first paint so a dark page never flashes white.
+  try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Video Foundation Service · Seismic · Luis Ponce de León</title>
 <meta name="description" content="Leading the design of one shared video foundation for Seismic, so recording, playback, clips, chapters and audio work the same way in every app.">
@@ -31,8 +35,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&family=Roboto+Condensed:wght@500;700&family=Roboto+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../assets/css/style.css?v=6036a6a3">
-<link rel="stylesheet" href="../assets/css/swiss.css?v=355cb10b">
+<link rel="stylesheet" href="../assets/css/style.css?v=d082b82b">
+<link rel="stylesheet" href="../assets/css/swiss.css?v=41517b73">
 </head>
 
 <body>
@@ -54,12 +58,18 @@
       <a href="../index.html#about">About</a>
       <a href="../index.html#contact">Contact</a>
     </nav>
-    <a class="btn" href="mailto:luisponcedesign@gmail.com" data-contact-open>
-      Let's talk <span class="arw" aria-hidden="true">→</span>
-    </a>
-    <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
-      <span></span><span></span><span></span>
-    </button>
+    <div class="hdr-end">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Dark mode" aria-pressed="false">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+      </button>
+      <a class="btn" href="mailto:luisponcedesign@gmail.com" data-contact-open>
+        Let's talk <span class="arw" aria-hidden="true">→</span>
+      </a>
+      <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -371,6 +381,6 @@
   </div>
 </dialog>
 
-<script src="../assets/js/main.js?v=246fd76c"></script>
+<script src="../assets/js/main.js?v=98d3323c"></script>
 </body>
 </html>

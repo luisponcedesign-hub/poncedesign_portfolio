@@ -471,7 +471,11 @@ function openAgo(s) {                // openness s seconds ago
   return hist.length ? hist[0][1] : 0;
 }
 
-// Code listing, painted off screen, white on near-black for full contrast.
+// Code listing, painted off screen, white on near-black for full contrast. In the home
+// page hero (?embed) it sits on the site's dark mode page colour instead, --bg in
+// assets/css/swiss.css, whichever theme the page is in.
+const EMBED = document.documentElement.classList.contains('embed');
+const CODE_BG = EMBED ? '#1E262B' : '#0a0a0c', CODE_NUM = EMBED ? '#8290A8' : '#6e6e78';
 // It is one line taller than the frame: the text is drawn at whole pixels only when a
 // new line comes in, and the GPU slides it by the fraction in between, so it glides.
 const FONT = '40px "SF Mono", Menlo, Consolas, monospace', LH = 60, CODE_X = 250, NUM_X = 200;
@@ -510,7 +514,7 @@ function drawCode(dt, vis, realDt) {
   const base = Math.floor(scrollY / LH) * LH;
   if (base === scrollBase) return false;
   scrollBase = base;
-  vctx.fillStyle = '#0a0a0c';
+  vctx.fillStyle = CODE_BG;
   vctx.fillRect(0, 0, CW, CODE_H);
   vctx.font = FONT;
   vctx.textBaseline = 'middle';
@@ -521,7 +525,7 @@ function drawCode(dt, vis, realDt) {
     const y = 80 + k * LH - base;
     if (y < -LH || y > CODE_H + LH) continue;
     const L = codeLines[idx];
-    vctx.textAlign = 'right'; vctx.fillStyle = '#6e6e78';
+    vctx.textAlign = 'right'; vctx.fillStyle = CODE_NUM;
     if (L.n) vctx.fillText(L.n, NUM_X, y);
     vctx.textAlign = 'left'; vctx.fillStyle = '#ffffff';
     vctx.fillText(L.t, CODE_X, y);

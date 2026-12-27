@@ -962,8 +962,48 @@
       .catch(function () {});
   }
 
+  /* ----------------------------------------------------------
+     19. Theme toggle
+     The inline script in <head> applies a saved theme before first
+     paint; this keeps the buttons, the browser bar colour and other
+     open tabs in step. Canvas and script-coloured pieces listen for
+     "themechange".
+     ---------------------------------------------------------- */
+  function theme() {
+    var root = document.documentElement;
+    var btns = $$('[data-theme-toggle]');
+    var meta = $('meta[name="theme-color"]');
+
+    function saved() {
+      try { return localStorage.getItem('theme') === 'dark'; } catch (e) { return null; }
+    }
+    function set(dark) {
+      var was = root.dataset.theme === 'dark';
+      if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', String(dark)); });
+      if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim();
+      if (was !== dark) document.dispatchEvent(new CustomEvent('themechange'));
+    }
+
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var dark = root.dataset.theme !== 'dark';
+        try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+        set(dark);
+      });
+    });
+    addEventListener('storage', function (e) { if (e.key === 'theme') set(e.newValue === 'dark'); });
+    // back/forward cache: the page returns as it was left, not as it is now
+    addEventListener('pageshow', function (e) {
+      var dark = saved();
+      if (e.persisted && dark !== null) set(dark);
+    });
+    set(root.dataset.theme === 'dark');
+  }
+
   /* ---------------------------------------------------------- */
   function init() {
+    theme();
     splitHero(); roles(); progressBar(); header();
     reveals(); filters(); parallax(); counters(); drawer();
     spy(); transitions(); lightbox(); reel(); motionBg(); year();

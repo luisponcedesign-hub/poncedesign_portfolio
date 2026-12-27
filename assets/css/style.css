@@ -303,7 +303,10 @@ body.menu-open .drawer a:nth-child(6){ transition-delay:.48s; }
 }
 .hero h1{ margin:20px 0 0; }
 /* char-split animation */
-.line{ display:block; overflow:hidden; padding-bottom:.06em; }
+/* The crop hides letters before they slide in. The padding leaves room for
+   descenders (g, y) and the negative margin gives that room back, so the
+   line spacing stays as set. */
+.line{ display:block; overflow:hidden; padding-bottom:.22em; margin-bottom:-.16em; }
 .js .ch{
   display:inline-block; will-change:transform,opacity;
   transform:translateY(105%) rotate(4deg); opacity:0;

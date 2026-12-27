@@ -95,7 +95,6 @@
     var segs = cfg.colors.map(function (c) {
       var s = document.createElement('div');
       s.className = 'cl-seg';
-      s.style.background = c;
       el.appendChild(s);
       return s;
     });
@@ -109,6 +108,25 @@
     return { el: el, cfg: cfg, segs: segs, bounds: bounds,
              move: wave(rand(0.25, 0.6)), wobble: wave(rand(0.4, 0.9)) };
   });
+
+  /* Dark mode: the oranges and yellows stay; the grays become the night
+     map's label gray, road gray, park teal and slate, darkest first. */
+  function night(c) {
+    var n = parseInt(c.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255;
+    if (r - b > 60) return c;
+    return r < 0x30 ? '#DEDDD8' : r < 0x60 ? '#A6B1C4' : r < 0xB0 ? '#49949A' : '#54636F';
+  }
+  function paint() {
+    var dark = document.documentElement.dataset.theme === 'dark';
+    lines.forEach(function (ln) {
+      ln.segs.forEach(function (s, i) {
+        var c = ln.cfg.colors[i];
+        s.style.background = dark ? night(c) : c;
+      });
+    });
+  }
+  paint();
+  document.addEventListener('themechange', paint);
 
   /* hover: strips near the cursor run up to BOOST× faster — quick to spin
      up, slow to wind back down once the cursor moves away */
