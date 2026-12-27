@@ -122,6 +122,39 @@
   .sg-sw i{ display:block; aspect-ratio:2/1; border:1px solid var(--line); }
   .sg-sw b{ display:block; margin-top:10px; font-size:.9rem; font-weight:500; }
 
+  /* six links here, one more than the site's own nav */
+  .hdr > .hdr-in > .nav a, .hdr-end .btn{ white-space:nowrap; }
+  @media (min-width:861px) and (max-width:1240px){ body > .hdr .nav{ gap:12px; } body > .hdr .nav a{ letter-spacing:.03em; } body > .hdr .btn{ letter-spacing:.06em; } }
+  @media (max-width:940px){ .hdr-end .sg-wide{ display:none; } }
+
+  /* dark mode */
+  .sg-hero, .sg-sec{ --sg-dot:#16151A; }
+  [data-theme="dark"] .sg-hero, [data-theme="dark"] .sg-sec{ --sg-dot:#B8BAB8; }
+  .sg-pairs-head, .sg-pairs li{ display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr); gap:clamp(12px,2vw,28px); }
+  .sg-pairs-head{ padding-bottom:10px; }
+  .sg-pairs li{ align-items:center; padding:14px 0; border-top:1px solid var(--line); }
+  .sg-pairs b{ display:block; font-size:.92rem; font-weight:500; }
+  .sg-pairs .sg-meta{ margin-top:2px; overflow-wrap:anywhere; }
+  .sg-use{ display:block; margin-top:4px; font-size:.82rem; line-height:1.45; color:var(--ink-3); }
+  .sg-tone{ display:flex; align-items:center; gap:14px; min-width:0; }
+  .sg-tone i{ flex:none; width:clamp(40px,7vw,84px); height:42px; border:1px solid var(--line-strong); }
+  .sg-js{ display:none; }
+  .js .sg-js{ display:inline-flex; }
+  .sg-a{ color:var(--orange-deep); border-bottom:1px solid currentColor; }
+  .sg-rules code{ font-size:.85em; color:var(--orange-deep); }
+  .sg-logos .mq-track{ width:auto; flex-wrap:wrap; justify-content:center; row-gap:14px; animation:none; }
+  .sg-motion{ margin:0; padding:clamp(24px,4vw,44px); border:1px solid var(--line); overflow:hidden; }
+  .sg-motion .motion-bg{ left:0; width:100%; transform:none; }
+  .sg-motion .motion-tiles img{ width:100%; height:100%; object-fit:cover; }
+  .sg-motion .motion-txt{ max-width:44ch; }
+  .sg-motion h3{ margin-bottom:8px; }
+  .sg-code{
+    margin:0; padding:22px 24px; overflow-x:auto; background:#1E262B; color:#fff; border:1px solid var(--line);
+    font:400 .88rem/1.75 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .sg-code i{ display:inline-block; width:2.2em; font-style:normal; color:#8290A8; user-select:none; }
+  .sg-select{ display:grid; place-items:center; margin:0; aspect-ratio:2/1; border:1px solid var(--line); font-size:.88rem; }
+
   /* type */
   .sg-type{ display:grid; gap:30px; }
   .sg-type > div{ min-width:0; }
@@ -173,7 +206,8 @@
   .sg-rules b{ color:var(--ink); font-weight:500; }
   .sg-reveals{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:14px; }
   .sg-tile{ border:1px solid var(--line); padding:22px 18px; font-weight:700; letter-spacing:-.02em; }
-  .sg-lines{ min-height:220px; }
+  .sg-lines{ min-height:220px; max-width:100%; }
+  #animation{ overflow-x:clip; }   /* the portrait's canvas is wider than its circle */
   .sg-about{ background:transparent; }
   .sg-about .portrait{ position:relative; top:auto; max-width:260px; margin:0; }
   /* the live chat specimen: same markup and scripts as About, minus the sticky column */
@@ -208,6 +242,7 @@
   @media (max-width:760px){
     .sg-row{ grid-template-columns:1fr; }
     .sg-scale div{ grid-template-columns:96px 1fr; }
+    .sg-tone{ flex-direction:column; align-items:flex-start; gap:4px; }
   }
 </style>
 </head>
@@ -227,6 +262,7 @@
 
     <nav class="nav" aria-label="Style guide sections">
       <a href="#foundations">Foundations</a>
+      <a href="#dark">Dark mode</a>
       <a href="#controls">Controls</a>
       <a href="#components">Components</a>
       <a href="#animation">Animation</a>
@@ -238,8 +274,8 @@
         <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
       </button>
-      <a class="btn" href="./">
-        Back to site <span class="arw" aria-hidden="true">→</span>
+      <a class="btn" href="./" aria-label="Back to site">
+        <span><span class="sg-wide">Back to </span>site</span> <span class="arw" aria-hidden="true">→</span>
       </a>
       <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
         <span></span><span></span><span></span>
@@ -250,6 +286,7 @@
 
 <div class="drawer" id="drawer" aria-hidden="true">
   <a href="#foundations">Foundations</a>
+  <a href="#dark">Dark mode</a>
   <a href="#controls">Controls</a>
   <a href="#components">Components</a>
   <a href="#animation">Animation</a>
@@ -280,16 +317,16 @@
       <section class="a11y-part" aria-labelledby="a11y-c">
         <h3 id="a11y-c">Colour contrast</h3>
         <ul class="a11y-list" data-a11y-contrast>
-          <li data-fg="--ink" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--ink);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Ink on background</b><i>Headlines, titles</i></span><span class="a11y-ratio">19.28:1</span><b class="a11y-pass">Pass</b></li>
-          <li data-fg="--ink-2" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--ink-2);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Ink 2 on background</b><i>Body copy, leads</i></span><span class="a11y-ratio">11.32:1</span><b class="a11y-pass">Pass</b></li>
-          <li data-fg="--ink-3" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--ink-3);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Ink 3 on background</b><i>Nav, filter tabs, labels, captions, footer</i></span><span class="a11y-ratio">5.30:1</span><b class="a11y-pass">Pass</b></li>
-          <li data-fg="--ink-3" data-bg="--bg-tint" data-need="4.5"><span class="a11y-aa" style="color:var(--ink-3);background:var(--bg-tint)">Aa</span><span class="a11y-pair"><b>Ink 3 on tint</b><i>Figure captions, tags</i></span><span class="a11y-ratio">4.81:1</span><b class="a11y-pass">Pass</b></li>
-          <li data-fg="--orange-deep" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--orange-deep);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Orange deep on background</b><i>Small orange labels, counts, hover states</i></span><span class="a11y-ratio">4.78:1</span><b class="a11y-pass">Pass</b></li>
-          <li data-fg="--danger" data-bg="--danger-soft" data-need="4.5"><span class="a11y-aa" style="color:var(--danger);background:var(--danger-soft)">Aa</span><span class="a11y-pair"><b>Danger on danger soft</b><i>Form errors</i></span><span class="a11y-ratio">5.71:1</span><b class="a11y-pass">Pass</b></li>
-          <li data-fg="--ok" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--ok);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Positive on background</b><i>Upward trends</i></span><span class="a11y-ratio">5.32:1</span><b class="a11y-pass">Pass</b></li>
-          <li data-fg="--muted" data-bg="--bg" data-need="3"><span class="a11y-aa" style="color:var(--muted);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Muted on background</b><i>Chevrons, the wordmark and the chat's close icon only</i><span class="a11y-note">No longer used for text. Small labels moved to --ink-3.</span></span><span class="a11y-ratio">3.43:1</span><b class="a11y-pass">Pass</b></li>
-          <li data-fg="--orange" data-bg="--bg" data-need="3"><span class="a11y-aa" style="color:var(--orange);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Orange on background</b><i>Contact headline, menu hover: large type only</i><span class="a11y-note">Large text needs 3:1. Small labels moved to --orange-deep.</span></span><span class="a11y-ratio">3.37:1</span><b class="a11y-pass">Pass</b></li>
-          <li data-fg="--orange" data-bg="--bg" data-need="3"><span class="a11y-aa" style="color:var(--orange);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Focus ring on background</b><i>Keyboard focus outline</i><span class="a11y-note">Non text contrast needs 3:1.</span></span><span class="a11y-ratio">3.37:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--ink" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--ink);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Ink on background</b><i>Headlines, titles</i></span><span class="a11y-ratio">11.29:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--ink-2" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--ink-2);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Ink 2 on background</b><i>Body copy, leads</i></span><span class="a11y-ratio">8.59:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--ink-3" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--ink-3);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Ink 3 on background</b><i>Nav, filter tabs, labels, captions, footer</i></span><span class="a11y-ratio">7.09:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--ink-3" data-bg="--bg-tint" data-need="4.5"><span class="a11y-aa" style="color:var(--ink-3);background:var(--bg-tint)">Aa</span><span class="a11y-pair"><b>Ink 3 on tint</b><i>Figure captions, tags</i></span><span class="a11y-ratio">5.97:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--orange-deep" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--orange-deep);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Orange deep on background</b><i>Small orange labels, counts, hover states</i></span><span class="a11y-ratio">7.32:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--danger" data-bg="--danger-soft" data-need="4.5"><span class="a11y-aa" style="color:var(--danger);background:var(--danger-soft)">Aa</span><span class="a11y-pair"><b>Danger on danger soft</b><i>Form errors</i></span><span class="a11y-ratio">6.74:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--ok" data-bg="--bg" data-need="4.5"><span class="a11y-aa" style="color:var(--ok);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Positive on background</b><i>Upward trends</i></span><span class="a11y-ratio">6.95:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--muted" data-bg="--bg" data-need="3"><span class="a11y-aa" style="color:var(--muted);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Muted on background</b><i>Chevrons, the wordmark and the chat's close icon only</i><span class="a11y-note">No longer used for text. Small labels moved to --ink-3.</span></span><span class="a11y-ratio">4.75:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--orange" data-bg="--bg" data-need="3"><span class="a11y-aa" style="color:var(--orange);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Orange on background</b><i>Contact headline, menu hover: large type only</i><span class="a11y-note">Large text needs 3:1. Small labels moved to --orange-deep.</span></span><span class="a11y-ratio">5.55:1</span><b class="a11y-pass">Pass</b></li>
+          <li data-fg="--orange" data-bg="--bg" data-need="3"><span class="a11y-aa" style="color:var(--orange);background:var(--bg)">Aa</span><span class="a11y-pair"><b>Focus ring on background</b><i>Keyboard focus outline</i><span class="a11y-note">Non text contrast needs 3:1.</span></span><span class="a11y-ratio">5.55:1</span><b class="a11y-pass">Pass</b></li>
         </ul>
       </section>
 
@@ -318,48 +355,30 @@
     <h2 class="h2" data-rv>Colour, type, space &amp; motion</h2>
 
     <div class="sg-row">
-      <header><h3>Surface &amp; ink</h3><p>A white page and a cool grayscale ramp. Lines separate, they never decorate.</p></header>
+      <header><h3>Surface &amp; ink</h3><p>A slate page by default, white in light mode, and one ramp of greys. Lines separate, they never decorate. Swatches show the theme you are in.</p></header>
       <div class="sg-demo sg-swatches">
-        <div class="sg-sw"><i style="background:var(--bg)"></i><b>Background</b><span class="sg-meta">--bg #FFFFFF</span></div>
-        <div class="sg-sw"><i style="background:var(--bg-tint)"></i><b>Tint</b><span class="sg-meta">--bg-tint #F4F4F4</span></div>
-        <div class="sg-sw"><i style="background:var(--ink)"></i><b>Ink</b><span class="sg-meta">--ink #0E0E10</span></div>
-        <div class="sg-sw"><i style="background:var(--ink-2)"></i><b>Ink 2</b><span class="sg-meta">--ink-2 #3A3A3E</span></div>
-        <div class="sg-sw"><i style="background:var(--ink-3)"></i><b>Ink 3</b><span class="sg-meta">--ink-3 #6B6B70</span></div>
-        <div class="sg-sw"><i style="background:var(--muted)"></i><b>Muted</b><span class="sg-meta">--muted #8A8A8E</span></div>
-        <div class="sg-sw"><i style="background:var(--line)"></i><b>Line</b><span class="sg-meta">--line #E6E6E6</span></div>
-        <div class="sg-sw"><i style="background:var(--line-strong)"></i><b>Line strong</b><span class="sg-meta">--line-strong #CFCFD2</span></div>
+        <div class="sg-sw"><i style="background:var(--bg)"></i><b>Background</b><span class="sg-meta">--bg #1E262B</span></div>
+        <div class="sg-sw"><i style="background:var(--bg-tint)"></i><b>Tint</b><span class="sg-meta">--bg-tint #28333A</span></div>
+        <div class="sg-sw"><i style="background:var(--ink)"></i><b>Ink</b><span class="sg-meta">--ink #DEDDD8</span></div>
+        <div class="sg-sw"><i style="background:var(--ink-2)"></i><b>Ink 2</b><span class="sg-meta">--ink-2 #C1C2C1</span></div>
+        <div class="sg-sw"><i style="background:var(--ink-3)"></i><b>Ink 3</b><span class="sg-meta">--ink-3 #A6B1C4</span></div>
+        <div class="sg-sw"><i style="background:var(--muted)"></i><b>Muted</b><span class="sg-meta">--muted #8290A8</span></div>
+        <div class="sg-sw"><i style="background:var(--line)"></i><b>Line</b><span class="sg-meta">--line #35424B</span></div>
+        <div class="sg-sw"><i style="background:var(--line-strong)"></i><b>Line strong</b><span class="sg-meta">--line-strong #54636F</span></div>
       </div>
     </div>
 
     <div class="sg-row">
       <header><h3>Accent &amp; state</h3><p>Orange is the only colour. Small orange text uses Orange deep to meet 4.5:1; bright Orange is kept for focus rings, fills and large type. Muted is for non text marks only.</p></header>
       <div class="sg-demo sg-swatches">
-        <div class="sg-sw"><i style="background:var(--orange)"></i><b>Orange</b><span class="sg-meta">--orange #E8630B</span></div>
-        <div class="sg-sw"><i style="background:var(--orange-deep)"></i><b>Orange deep</b><span class="sg-meta">--orange-deep #C24E05</span></div>
-        <div class="sg-sw"><i style="background:var(--orange-soft)"></i><b>Orange soft</b><span class="sg-meta">--orange-soft #FDEEE1</span></div>
+        <div class="sg-sw"><i style="background:var(--orange)"></i><b>Orange</b><span class="sg-meta">--orange #F27A2A</span></div>
+        <div class="sg-sw"><i style="background:var(--orange-deep)"></i><b>Orange deep</b><span class="sg-meta">--orange-deep #FF9A57</span></div>
+        <div class="sg-sw"><i style="background:var(--orange-soft)"></i><b>Orange soft</b><span class="sg-meta">--orange-soft #46321F</span></div>
         <div class="sg-sw"><i style="background:var(--yellow)"></i><b>Yellow</b><span class="sg-meta">--yellow #F5B301</span></div>
-        <div class="sg-sw"><i style="background:var(--yellow-soft)"></i><b>Yellow soft</b><span class="sg-meta">--yellow-soft #FDF3D6</span></div>
-        <div class="sg-sw"><i style="background:var(--ok)"></i><b>Positive</b><span class="sg-meta">--ok #1D7A4C</span></div>
-        <div class="sg-sw"><i style="background:var(--danger)"></i><b>Danger</b><span class="sg-meta">--danger #B3261E</span></div>
-        <div class="sg-sw"><i style="background:var(--danger-soft)"></i><b>Danger soft</b><span class="sg-meta">--danger-soft #FDECEA</span></div>
-      </div>
-    </div>
-
-    <div class="sg-row">
-      <header><h3>Dark mode</h3><p>The same tokens, re-inked from a night street map of Portland. Orange is still the accent, lifted for contrast. Every swatch and the report card on this page follow the theme: use the toggle to see them change.</p></header>
-      <div class="sg-demo sg-swatches">
-        <div class="sg-sw"><i style="background:#1E262B"></i><b>Land</b><span class="sg-meta">--bg, --surface · #1E262B</span></div>
-        <div class="sg-sw"><i style="background:#DEDDD8"></i><b>Street labels</b><span class="sg-meta">--ink · #DEDDD8</span></div>
-        <div class="sg-sw"><i style="background:#A6B1C4"></i><b>Roads</b><span class="sg-meta">--ink-3 · #A6B1C4</span></div>
-        <div class="sg-sw"><i style="background:#54636F"></i><b>Side streets</b><span class="sg-meta">--line-strong · #54636F</span></div>
-        <div class="sg-sw"><i style="background:#15224D"></i><b>River</b><span class="sg-meta">--river · #15224D, overlays and footage</span></div>
-        <div class="sg-sw"><i style="background:#63BDB9"></i><b>Parks</b><span class="sg-meta">--ok · #63BDB9</span></div>
-        <div class="sg-sw"><i style="background:#5B2BE0"></i><b>Marker</b><span class="sg-meta">--marker · #5B2BE0, text selection only</span></div>
-        <div class="sg-sw"><i style="background:#F27A2A"></i><b>Orange</b><span class="sg-meta">--orange · #F27A2A</span></div>
-        <div class="sg-sw"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Dark mode" aria-pressed="true">
-          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
-          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
-        </button><b>Theme toggle</b><span class="sg-meta">.theme-toggle</span></div>
+        <div class="sg-sw"><i style="background:var(--yellow-soft)"></i><b>Yellow soft</b><span class="sg-meta">--yellow-soft #2E3126</span></div>
+        <div class="sg-sw"><i style="background:var(--ok)"></i><b>Positive</b><span class="sg-meta">--ok #63BDB9</span></div>
+        <div class="sg-sw"><i style="background:var(--danger)"></i><b>Danger</b><span class="sg-meta">--danger #FFA196</span></div>
+        <div class="sg-sw"><i style="background:var(--danger-soft)"></i><b>Danger soft</b><span class="sg-meta">--danger-soft #46282B</span></div>
       </div>
     </div>
 
@@ -367,8 +386,8 @@
       <header><h3>AI warmth</h3><p>The About chat adds no colour of its own. At rest the sunburst is Line strong grey, so it sits quietly beside the field; the only warmth is the sparkle, which sits between Orange and Yellow and lights the dots under the cursor. Both are fills only, never text.</p></header>
       <div class="sg-demo sg-swatches">
         <div class="sg-sw"><i style="background:#F2AE3C"></i><b>Sparkle</b><span class="sg-meta">.chat-cta svg · chat-orb.js SPARKLE #F2AE3C</span></div>
-        <div class="sg-sw"><i style="background:linear-gradient(90deg,#16151A,#CFCFD2)"></i><b>Ink → sunburst</b><span class="sg-meta">portrait dots fade to grey as they morph</span></div>
-        <div class="sg-sw"><i style="background:radial-gradient(circle,#F2AE3C 0,#F2AE3C 18%,#CFCFD2 72%)"></i><b>Sunburst → sparkle</b><span class="sg-meta">dots under the cursor, strongest at its centre</span></div>
+        <div class="sg-sw"><i style="background:linear-gradient(90deg,var(--sg-dot),var(--line-strong))"></i><b>Ink → sunburst</b><span class="sg-meta">portrait dots fade to grey as they morph</span></div>
+        <div class="sg-sw"><i style="background:radial-gradient(circle,#F2AE3C 0,#F2AE3C 18%,var(--line-strong) 72%)"></i><b>Sunburst → sparkle</b><span class="sg-meta">dots under the cursor, strongest at its centre</span></div>
       </div>
     </div>
 
@@ -420,9 +439,145 @@
       <div class="sg-demo sg-ease">
         <div><div class="sg-track"><i style="transition:transform var(--t-med) var(--ease)"></i></div><b>Ease</b><span class="sg-meta">--ease · general state changes</span></div>
         <div><div class="sg-track"><i style="transition:transform var(--t-med) var(--ease-out)"></i></div><b>Ease out</b><span class="sg-meta">--ease-out · reveals, underlines</span></div>
-        <div><div class="sg-track"><i style="transition:transform .62s var(--ease-in-out)"></i></div><b>Ease in out</b><span class="sg-meta">--ease-in-out · drawer, curtain</span></div>
+        <div><div class="sg-track"><i style="transition:transform .62s var(--ease-in-out)"></i></div><b>Ease in out</b><span class="sg-meta">--ease-in-out · drawer, curtain, theme fade</span></div>
         <div><div class="sg-track"><i style="transition:transform var(--t-slow) var(--ease-out)"></i></div><b>Durations</b><span class="sg-meta">--t-fast .18s · --t-med .42s · --t-slow .9s</span></div>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== DARK MODE -->
+<section class="sg-sec" id="dark">
+  <div class="wrap">
+    <p class="eyebrow" data-rv="left">Dark mode</p>
+    <h2 class="h2" data-rv>The same guide, at night</h2>
+
+    <div class="sg-row">
+      <header><h3>Principles</h3><p>One set of tokens, two sets of values. Components use tokens, so they change with the theme; the few exceptions are listed below.</p></header>
+      <ul class="sg-demo sg-rules">
+        <li><b>Dark is the default.</b> Every page ships with <code>data-theme="dark"</code>. Light is a choice, and it is remembered on every page and later visits.</li>
+        <li><b>Taken from a map.</b> The colours come from a night street map of Portland: slate land, grey street labels, blue grey roads, the river and the parks.</li>
+        <li><b>Orange stays the accent.</b> It is lifted for contrast on slate, and it is still the only colour that asks for attention.</li>
+        <li><b>Grey, never white.</b> Type is a soft warm grey. Pure white is kept for code and selected text.</li>
+        <li><b>Print stays on paper.</b> The dark values apply to screens only, so every page prints dark on white.</li>
+      </ul>
+    </div>
+
+    <div class="sg-row">
+      <header><h3>Palette</h3><p>Each token in both themes, read live from the stylesheet. The dark names are places on the map.</p></header>
+      <div class="sg-demo">
+        <div class="sg-pairs-head" aria-hidden="true"><span class="sg-meta">Token</span><span class="sg-meta">Light</span><span class="sg-meta">Dark</span></div>
+        <ul class="sg-pairs">
+          <li data-token="--bg"><span><b>Land</b><span class="sg-meta">--bg</span><span class="sg-use">Page and cards</span></span><span class="sg-tone" data-tone="light"><i style="background:#FFFFFF"></i><span class="sg-meta">#FFFFFF</span></span><span class="sg-tone" data-tone="dark"><i style="background:#1E262B"></i><span class="sg-meta">#1E262B</span></span></li>
+          <li data-token="--bg-tint"><span><b>Lamp glow</b><span class="sg-meta">--bg-tint</span><span class="sg-use">Fields, tags, captions</span></span><span class="sg-tone" data-tone="light"><i style="background:#F4F4F4"></i><span class="sg-meta">#F4F4F4</span></span><span class="sg-tone" data-tone="dark"><i style="background:#28333A"></i><span class="sg-meta">#28333A</span></span></li>
+          <li data-token="--ink"><span><b>Street labels</b><span class="sg-meta">--ink</span><span class="sg-use">Headlines, rules</span></span><span class="sg-tone" data-tone="light"><i style="background:#0E0E10"></i><span class="sg-meta">#0E0E10</span></span><span class="sg-tone" data-tone="dark"><i style="background:#DEDDD8"></i><span class="sg-meta">#DEDDD8</span></span></li>
+          <li data-token="--ink-2"><span><b>Side labels</b><span class="sg-meta">--ink-2</span><span class="sg-use">Body copy</span></span><span class="sg-tone" data-tone="light"><i style="background:#3A3A3E"></i><span class="sg-meta">#3A3A3E</span></span><span class="sg-tone" data-tone="dark"><i style="background:#C1C2C1"></i><span class="sg-meta">#C1C2C1</span></span></li>
+          <li data-token="--ink-3"><span><b>Roads</b><span class="sg-meta">--ink-3</span><span class="sg-use">Nav, labels, captions</span></span><span class="sg-tone" data-tone="light"><i style="background:#6B6B70"></i><span class="sg-meta">#6B6B70</span></span><span class="sg-tone" data-tone="dark"><i style="background:#A6B1C4"></i><span class="sg-meta">#A6B1C4</span></span></li>
+          <li data-token="--muted"><span><b>Muted</b><span class="sg-meta">--muted</span><span class="sg-use">Wordmark and chevrons, never text</span></span><span class="sg-tone" data-tone="light"><i style="background:#8A8A8E"></i><span class="sg-meta">#8A8A8E</span></span><span class="sg-tone" data-tone="dark"><i style="background:#8290A8"></i><span class="sg-meta">#8290A8</span></span></li>
+          <li data-token="--line"><span><b>Lane</b><span class="sg-meta">--line</span><span class="sg-use">Hairlines</span></span><span class="sg-tone" data-tone="light"><i style="background:#E6E6E6"></i><span class="sg-meta">#E6E6E6</span></span><span class="sg-tone" data-tone="dark"><i style="background:#35424B"></i><span class="sg-meta">#35424B</span></span></li>
+          <li data-token="--line-strong"><span><b>Side streets</b><span class="sg-meta">--line-strong</span><span class="sg-use">Stronger rules, sunburst</span></span><span class="sg-tone" data-tone="light"><i style="background:#CFCFD2"></i><span class="sg-meta">#CFCFD2</span></span><span class="sg-tone" data-tone="dark"><i style="background:#54636F"></i><span class="sg-meta">#54636F</span></span></li>
+          <li data-token="--orange"><span><b>Orange</b><span class="sg-meta">--orange</span><span class="sg-use">Focus, fills, large type</span></span><span class="sg-tone" data-tone="light"><i style="background:#E8630B"></i><span class="sg-meta">#E8630B</span></span><span class="sg-tone" data-tone="dark"><i style="background:#F27A2A"></i><span class="sg-meta">#F27A2A</span></span></li>
+          <li data-token="--orange-deep"><span><b>Orange deep</b><span class="sg-meta">--orange-deep</span><span class="sg-use">Small orange text, hovers</span></span><span class="sg-tone" data-tone="light"><i style="background:#C24E05"></i><span class="sg-meta">#C24E05</span></span><span class="sg-tone" data-tone="dark"><i style="background:#FF9A57"></i><span class="sg-meta">#FF9A57</span></span></li>
+          <li data-token="--orange-soft"><span><b>Orange soft</b><span class="sg-meta">--orange-soft</span><span class="sg-use">Focus glow</span></span><span class="sg-tone" data-tone="light"><i style="background:#FDEEE1"></i><span class="sg-meta">#FDEEE1</span></span><span class="sg-tone" data-tone="dark"><i style="background:#46321F"></i><span class="sg-meta">#46321F</span></span></li>
+          <li data-token="--yellow"><span><b>Yellow</b><span class="sg-meta">--yellow</span><span class="sg-use">Unchanged</span></span><span class="sg-tone" data-tone="light"><i style="background:#F5B301"></i><span class="sg-meta">#F5B301</span></span><span class="sg-tone" data-tone="dark"><i style="background:#F5B301"></i><span class="sg-meta">#F5B301</span></span></li>
+          <li data-token="--yellow-soft"><span><b>Yellow soft</b><span class="sg-meta">--yellow-soft</span><span class="sg-use">Note background</span></span><span class="sg-tone" data-tone="light"><i style="background:#FDF3D6"></i><span class="sg-meta">#FDF3D6</span></span><span class="sg-tone" data-tone="dark"><i style="background:#2E3126"></i><span class="sg-meta">#2E3126</span></span></li>
+          <li data-token="--ok"><span><b>Parks</b><span class="sg-meta">--ok</span><span class="sg-use">Positive</span></span><span class="sg-tone" data-tone="light"><i style="background:#1D7A4C"></i><span class="sg-meta">#1D7A4C</span></span><span class="sg-tone" data-tone="dark"><i style="background:#63BDB9"></i><span class="sg-meta">#63BDB9</span></span></li>
+          <li data-token="--danger"><span><b>Danger</b><span class="sg-meta">--danger</span><span class="sg-use">Errors</span></span><span class="sg-tone" data-tone="light"><i style="background:#B3261E"></i><span class="sg-meta">#B3261E</span></span><span class="sg-tone" data-tone="dark"><i style="background:#FFA196"></i><span class="sg-meta">#FFA196</span></span></li>
+          <li data-token="--danger-soft"><span><b>Danger soft</b><span class="sg-meta">--danger-soft</span><span class="sg-use">Error background</span></span><span class="sg-tone" data-tone="light"><i style="background:#FDECEA"></i><span class="sg-meta">#FDECEA</span></span><span class="sg-tone" data-tone="dark"><i style="background:#46282B"></i><span class="sg-meta">#46282B</span></span></li>
+          <li data-token="--veil"><span><b>Header veil</b><span class="sg-meta">--veil</span><span class="sg-use">Header once the page scrolls</span></span><span class="sg-tone" data-tone="light"><i style="background:rgba(255,255,255,.94)"></i><span class="sg-meta">rgba(255,255,255,.94)</span></span><span class="sg-tone" data-tone="dark"><i style="background:rgba(30,38,43,.94)"></i><span class="sg-meta">rgba(30,38,43,.94)</span></span></li>
+          <li data-token="--river"><span><b>River</b><span class="sg-meta">--river</span><span class="sg-use">Overlays and footage</span></span><span class="sg-tone" data-tone="light"><span class="sg-meta">dark only</span></span><span class="sg-tone" data-tone="dark"><i style="background:#15224D"></i><span class="sg-meta">#15224D</span></span></li>
+          <li data-token="--marker"><span><b>Marker</b><span class="sg-meta">--marker</span><span class="sg-use">Text selection</span></span><span class="sg-tone" data-tone="light"><span class="sg-meta">dark only</span></span><span class="sg-tone" data-tone="dark"><i style="background:#5B2BE0"></i><span class="sg-meta">#5B2BE0</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sg-row">
+      <header><h3>Theme toggle</h3><p>Sits left of the header action, beside the burger on phones, and at the top right of the résumé. The icon shows where a press will take you: a sun in the dark, a moon in the light.</p></header>
+      <div class="sg-demo sg-inline">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Dark mode" aria-pressed="true">
+            <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+            <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+          </button>
+        <span class="sg-meta">.theme-toggle · 44px target, 20px icon, 1.6 stroke · ink 3, orange deep on hover<br>aria-pressed is true while dark mode is on</span>
+      </div>
+    </div>
+
+    <div class="sg-row">
+      <header><h3>Theme fade</h3><p>Changing theme fades the whole page over at once, artwork included. Under <code>prefers-reduced-motion</code>, and in older browsers, it switches straight away.</p></header>
+      <div class="sg-demo">
+        <button class="btn ghost sg-js" type="button" data-sg-replay="theme">Switch theme <span class="arw" aria-hidden="true">→</span></button>
+        <span class="sg-meta" style="margin-top:16px">::view-transition-old / new(root) · .8s · --ease-in-out</span>
+      </div>
+    </div>
+
+    <div class="sg-row">
+      <header><h3>Portrait at night</h3><p>The dots print straight onto the slate in two greys: the light one draws the features, the dark one fills between. See it under <a class="sg-a" href="#dot-portrait">Dot portrait</a>.</p></header>
+      <div class="sg-demo sg-swatches">
+        <div class="sg-sw"><i style="background:#B8BAB8"></i><b>Feature dots</b><span class="sg-meta">chat-orb.js INK · #B8BAB8</span></div>
+        <div class="sg-sw"><i style="background:#626B71"></i><b>Fill dots</b><span class="sg-meta">chat-orb.js DIM · #626B71</span></div>
+        <div class="sg-sw"><i style="background:#54636F"></i><b>Sunburst</b><span class="sg-meta">chat-orb.js ORANGE · #54636F</span></div>
+        <div class="sg-sw"><i style="background:#E8630B"></i><b>In flight</b><span class="sg-meta">chat-orb.js ACCENT · #E8630B, both themes</span></div>
+      </div>
+    </div>
+
+    <div class="sg-row">
+      <header><h3>Drifting lines at night</h3><p>The oranges and yellows stay. The greys of the craft panel become the map's own, darkest first.</p></header>
+      <div class="sg-demo sg-swatches">
+        <div class="sg-sw"><i style="background:#DEDDD8"></i><b>Street labels</b><span class="sg-meta">replaces near black · #DEDDD8</span></div>
+        <div class="sg-sw"><i style="background:#A6B1C4"></i><b>Roads</b><span class="sg-meta">replaces dark grey · #A6B1C4</span></div>
+        <div class="sg-sw"><i style="background:#49949A"></i><b>Park teal</b><span class="sg-meta">replaces mid grey · #49949A</span></div>
+        <div class="sg-sw"><i style="background:#54636F"></i><b>Side streets</b><span class="sg-meta">replaces light grey · #54636F</span></div>
+      </div>
+    </div>
+
+    <div class="sg-row">
+      <header><h3>Client logos</h3><p>Grey in both themes. In the dark they are inverted and the black is dropped out; hover one and its own colours come back.</p></header>
+      <div class="sg-demo">
+        <div class="marquee sg-logos"><div class="mq-track"><span><a href="https://www.redcross.org" target="_blank" rel="noopener noreferrer"><img src="assets/logos/red_cross.png" alt="American Red Cross" loading="lazy" decoding="async"></a></span><span><a href="https://www.bcbs.com" target="_blank" rel="noopener noreferrer"><img src="assets/logos/bluecross-blueshield.png" alt="BlueCross BlueShield" loading="lazy" decoding="async"></a></span><span><a href="https://www.dexcom.com" target="_blank" rel="noopener noreferrer"><img src="assets/logos/dexcom.png" alt="Dexcom" loading="lazy" decoding="async"></a></span><span><a href="https://www.ge.com" target="_blank" rel="noopener noreferrer"><img src="assets/logos/ge.png" alt="GE" loading="lazy" decoding="async"></a></span></div></div>
+        <span class="sg-meta" style="margin-top:12px">.mq-track img · dark: grayscale(1) invert(1), screen, 75% · hover: invert(1) hue-rotate(180deg)</span>
+      </div>
+    </div>
+
+    <div class="sg-row">
+      <header><h3>Footage band</h3><p>The wash over the craft footage is white by day and the river by night, strongest under the copy.</p></header>
+      <div class="sg-demo">
+        <div class="motion sg-motion">
+          <div class="motion-bg" aria-hidden="true"><div class="motion-tiles"><img src="assets/video/mvi-1293.jpg" alt="" loading="lazy" decoding="async"></div></div>
+          <div class="motion-txt"><h3>Motion &amp; storytelling</h3><p>An interface has pacing, emphasis and a sequence of reveals.</p></div>
+        </div>
+        <span class="sg-meta" style="margin-top:12px">.motion-bg::after · dark: --river at 90, 84 and 60%, 86% under 900px</span>
+      </div>
+    </div>
+
+    <div class="sg-row">
+      <header><h3>Code reveal</h3><p>Hover the painting on the home page and it fades to the code that draws it. The code sits on the dark page colour in both themes.</p></header>
+      <div class="sg-demo">
+        <pre class="sg-code" tabindex="0" aria-label="Code reveal specimen"><i>1</i>ctx.beginPath();
+<i>2</i>ctx.arc(x, y, r, 0, TAU);
+<i>3</i>ctx.fill();</pre>
+        <span class="sg-meta" style="margin-top:12px">background #1E262B · code #FFFFFF · line numbers #8290A8</span>
+      </div>
+    </div>
+
+    <div class="sg-row">
+      <header><h3>Overlays &amp; states</h3><p>The few dark values that are not tokens. Overlays are deep river blue, so they read as a layer above the slate.</p></header>
+      <div class="sg-demo sg-swatches">
+        <div class="sg-sw"><i style="background:rgba(12,18,38,.93)"></i><b>Lightbox</b><span class="sg-meta">#lightbox · rgba(12,18,38,.93)</span></div>
+        <div class="sg-sw"><i style="background:rgba(12,18,44,.72)"></i><b>Dialog backdrop</b><span class="sg-meta">.cdlg::backdrop · rgba(12,18,44,.72)</span></div>
+        <div class="sg-sw"><i style="background:#303D45"></i><b>Field hover</b><span class="sg-meta">.cfield input:hover · #303D45</span></div>
+        <div class="sg-sw"><p class="sg-select">Select this text</p><b>Selection</b><span class="sg-meta">::selection · --marker, white text</span></div>
+      </div>
+    </div>
+
+    <div class="sg-row">
+      <header><h3>Artwork &amp; new pages</h3><p>What to check before something new goes live.</p></header>
+      <ul class="sg-demo sg-rules">
+        <li><b>Screenshots keep their colours.</b> Project images are never dimmed or inverted, and transparent PNGs keep white paper behind them.</li>
+        <li><b>Use tokens.</b> A colour typed by hand will not follow the theme.</li>
+        <li><b>Fills on ink need <code>--bg</code> text.</b> Ink is a light colour at night, so white text on it disappears.</li>
+        <li><b>Scripts that paint listen for <code>themechange</code>.</b> The portrait and the drifting lines redraw themselves on it.</li>
+        <li><b>A new page needs three things.</b> The <code>data-theme</code> attribute, the inline script in the head and the toggle. Copy them from the services page.</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -632,7 +787,7 @@
       <div class="sg-demo">
         <figure class="fig" style="margin:0;max-width:640px">
           <img src="assets/img/case/dexcom-g6-cgm/concept-meal-tracker.png" alt="Meal tracker concept screens" loading="lazy" decoding="async">
-          <figcaption>Concept: meal tracker. Caption sits on white under a hairline.</figcaption>
+          <figcaption>Concept: meal tracker. Caption sits on the page colour under a hairline.</figcaption>
         </figure>
       </div>
     </div>
@@ -801,7 +956,7 @@
       </div>
     </div>
 
-    <div class="sg-row">
+    <div class="sg-row" id="dot-portrait">
       <header><h3>Dot portrait</h3><p>The About headshot is drawn from the same dot field as the home page intro. It spirals in as it scrolls up, then stops on the settled frame. Dots step out of the cursor's way, and a click gathers it again.</p></header>
       <div class="sg-demo">
         <div class="about sg-about">
@@ -889,7 +1044,7 @@
     <h2 class="h2" data-rv>Fields &amp; feedback</h2>
 
     <div class="sg-row">
-      <header><h3>Text fields</h3><p>From the contact dialog. Tinted at rest, white with an orange ring on focus, red with a message when invalid. 16px input text so iOS never zooms.</p></header>
+      <header><h3>Text fields</h3><p>From the contact dialog. Tinted at rest, the page colour with an orange ring on focus, red with a message when invalid. 16px input text so iOS never zooms.</p></header>
       <div class="sg-demo sg-form">
         <div class="cfield">
           <label for="sg-name">Name</label>
@@ -1062,6 +1217,32 @@
     }
     label();
     document.addEventListener('themechange', label);
+
+    // The palette shows both themes at once, so it reads each token's light and
+    // dark value from the stylesheet rules. The markup is the no-JS fallback.
+    var sets = { light: {}, dark: {} };
+    (function read(rules) {
+      [].forEach.call(rules, function (r) {
+        var set = r.selectorText === ':root' ? sets.light
+          : /^:root\[data-theme="?dark"?\]$/.test(r.selectorText || '') ? sets.dark : null;
+        if (set) [].forEach.call(r.style, function (p) {
+          if (p.slice(0, 2) === '--') set[p] = r.style.getPropertyValue(p).trim();
+        });
+        else if (r.cssRules && r.media && matchMedia(r.media.mediaText).matches) read(r.cssRules);
+      });
+    })([].concat.apply([], [].map.call(document.styleSheets, function (s) {
+      try { return [].slice.call(s.cssRules); } catch (e) { return []; }   // the fonts sheet is cross origin
+    })));
+    document.querySelectorAll('[data-token]').forEach(function (li) {
+      li.querySelectorAll('[data-tone]').forEach(function (cell) {
+        var t = li.dataset.token, chip = cell.querySelector('i');
+        var v = sets[cell.dataset.tone][t] || sets.light[t];
+        if (!v || !chip) return;
+        chip.style.background = v;
+        v = v[0] === '#' ? v.toUpperCase() : v;
+        cell.querySelector('.sg-meta').textContent = v.length === 4 ? v.replace(/[0-9A-F]/g, '$&$&') : v;
+      });
+    });
   })();
 </script>
 <script>
@@ -1121,6 +1302,7 @@
         }, 350);
       },
       count: function () { countUp(stats); },
+      theme: function () { document.querySelector('.hdr [data-theme-toggle]').click(); },
       drawer: function (btn) {
         var box = document.querySelector('[data-sg-drawer]');
         var open = box.classList.toggle('open');
@@ -1149,7 +1331,7 @@
     }
   })();
 </script>
-<script src="assets/js/main.js?v=608cd1b8"></script>
+<script src="assets/js/main.js?v=bc8fe2ed"></script>
 <script src="assets/js/craft-lines.js?v=38e71485" defer></script>
 <script src="assets/js/portrait-dots.js?v=2ac58e4b" defer></script>
 <script>

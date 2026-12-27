@@ -534,6 +534,7 @@
     if (!box) return;
     var tiles = $('.motion-tiles', box) || box;
     var first = $('video', box);
+    if (!first) return;                // the style guide shows a still
     var RATIO = 16 / 9;
     var SPEED = 1.728;                 // footage runs ~73% faster than shot (1.2 × 1.2 × 1.2)
     box.classList.add('tiled');
