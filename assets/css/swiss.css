@@ -227,6 +227,9 @@ h1, h2, .h2{ font-weight:700; }
   }
   [data-theme="dark"] ::selection{ background:var(--marker); color:#fff; }
 
+  /* The wordmark is one colour here; !important beats the inline --muted */
+  [data-theme="dark"] .mark .nm span{ color:inherit !important; }
+
   /* Fills that sit on --ink, which is now the light colour */
   [data-theme="dark"] .skip,
   [data-theme="dark"] .composer-send{ color:var(--bg); }
