@@ -223,9 +223,9 @@ h1, h2, .h2{ font-weight:700; }
     --yellow-soft:#2E3126;
     --danger:#FFA196; --danger-soft:#46282B; --ok:#63BDB9;
     --veil:rgba(30,38,43,.94);
-    --river:#15224D; --marker:#5B2BE0;
+    --river:#15224D; --marker:#F27A2A;
   }
-  [data-theme="dark"] ::selection{ background:var(--marker); color:#fff; }
+  [data-theme="dark"] ::selection{ background:var(--marker); color:var(--bg); }
 
   /* The wordmark is one colour here; !important beats the inline --muted */
   [data-theme="dark"] .mark .nm span{ color:inherit !important; }
