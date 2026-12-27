@@ -59,6 +59,13 @@
 .rsm-top .crumb{ margin-bottom:0; }
 @media print{ .js .theme-toggle, .rsm-top{ display:none; } }
 @media (prefers-reduced-motion:reduce){ .theme-toggle svg{ transition:none; } }
+/* Switching theme fades the whole page over (theme() in main.js) */
+::view-transition-old(root), ::view-transition-new(root){
+  animation-duration:.8s; animation-timing-function:var(--ease-in-out);
+}
+/* hover transitions (the logos' filter, links) would lag behind the fade */
+.theme-swap *, .theme-swap *::before, .theme-swap *::after{ transition:none !important; }
+::view-transition{ pointer-events:none; }   /* the page stays clickable meanwhile */
 
 /* ---------- Buttons: MoC tabs ---------- */
 .btn, .btn.lg{

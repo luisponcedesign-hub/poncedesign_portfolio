@@ -973,6 +973,7 @@
     var root = document.documentElement;
     var btns = $$('[data-theme-toggle]');
     var meta = $('meta[name="theme-color"]');
+    var fades = 0;
 
     function saved() {
       try { return localStorage.getItem('theme') === 'dark'; } catch (e) { return null; }
@@ -985,11 +986,28 @@
       if (was !== dark) document.dispatchEvent(new CustomEvent('themechange'));
     }
 
+    // Crossfades a picture of the old theme into the new one, so artwork,
+    // canvases and text all fade together. The length is in swiss.css.
+    // Browsers without view transitions switch at once, as does reduced motion.
+    function fade(change) {
+      if (reduced || !document.startViewTransition) { change(); return; }
+      var skip = function () {};   // a second click cuts the first fade short
+      var mine = ++fades;
+      var vt = document.startViewTransition(function () {
+        root.classList.add('theme-swap');   // the new theme arrives finished
+        change();
+      });
+      vt.ready.catch(skip);
+      vt.finished.catch(skip).then(function () {
+        if (mine === fades) root.classList.remove('theme-swap');
+      });
+    }
+
     btns.forEach(function (b) {
       b.addEventListener('click', function () {
         var dark = root.dataset.theme !== 'dark';
         try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
-        set(dark);
+        fade(function () { set(dark); });
       });
     });
     addEventListener('storage', function (e) { if (e.key === 'theme') set(e.newValue === 'dark'); });
