@@ -3,8 +3,10 @@
  *
  * The face is the site's own authored dot field (window.PORTRAIT_DOTS, as
  * used by assets/js/portrait-about.js), fitted into the circle exactly the
- * way the About page fits it, with the same three behaviours:
+ * way the About page fits it, but printed in far fewer, bigger dots:
  *   · gathers in from a dispersed spiral when it comes into view (3.4s)
+ *   · then never quite stops: every dot circles slowly, swelling as it comes
+ *     near and shrinking as it goes far, faster while the cursor is over it
  *   · dots shoulder out of the cursor's way
  *   · clicking the portrait replays the gather
  *
@@ -41,11 +43,21 @@
   pickInk();
   document.addEventListener("themechange", pickInk);
 
-  // Dark mode also prints the face coarser: dots NIGHT_DOT times bigger, on a
-  // hex grid NIGHT_STEP apart (portrait units; the authored grid is 13).
-  // NIGHT_STEP has to stay above the biggest dot's width, 13.5 x NIGHT_DOT,
-  // or the dots touch.
-  const NIGHT_DOT = 2, NIGHT_STEP = 31;
+  // The face is printed coarse, so it reads as an abstract: dots DOT times
+  // bigger, on a hex grid STEP apart (portrait units; the authored grid is 13).
+  // STEP has to stay well above the biggest dot's width, 13.5 x DOT, to leave
+  // the current below room to squeeze dots together without them touching.
+  const DOT = 2.9, STEP = 48;
+
+  // The current: every dot rides a small circle, tipped in depth. On the near
+  // side it is big and pushed outward, on the far side small and drawn in. Each
+  // dot runs a little behind its neighbour, round the face and out from its
+  // centre, so the depth rolls through the portrait as a slow spiral.
+  const FLOW = 2.3;                          // design units: radius of each circle
+  const FLOW_FAR = 0.45, FLOW_NEAR = 1.12;   // dot size at the back and at the front
+  const FLOW_DEPTH = 0.05;                   // perspective: how far near dots spread
+  const FLOW_TWIST = 0.045;                  // radians a design unit: how tight the spiral is
+  const FLOW_SLOW = 0.45, FLOW_FAST = 2.6;   // radians a second: at rest, under the cursor
 
   // portrait-about.js constants, kept identical
   const GATHER = 3.4, SPIN = 0.55;
@@ -74,10 +86,10 @@
       x0 = Math.min(x0, x); x1 = Math.max(x1, x);
       y0 = Math.min(y0, y); y1 = Math.max(y1, y);
     }
-    const row = NIGHT_STEP * Math.sqrt(3) / 2, reach = NIGHT_STEP * 0.525;
+    const row = STEP * Math.sqrt(3) / 2, reach = STEP * 0.525;
     const cells = [];
     for (let j = 0, y = y0; y <= y1; y += row, j++) {
-      for (let x = x0 + (j % 2 ? NIGHT_STEP / 2 : 0); x <= x1; x += NIGHT_STEP) {
+      for (let x = x0 + (j % 2 ? STEP / 2 : 0); x <= x1; x += STEP) {
         let ink = 0;
         for (const d of D.dots) if (Math.hypot(d[0] - x, d[1] - y) < reach) ink += d[2] * d[2];
         if (ink > 0) cells.push({ x, y, ink });
@@ -86,7 +98,7 @@
     const sizes = D.dots.map((d) => d[2]).sort((a, b) => a - b);
     cells.sort((a, b) => a.ink - b.ink);
     const dots = cells.map((c, i) =>
-      [c.x, c.y, NIGHT_DOT * sizes[Math.round(i / Math.max(1, cells.length - 1) * (sizes.length - 1))]]);
+      [c.x, c.y, DOT * sizes[Math.round(i / Math.max(1, cells.length - 1) * (sizes.length - 1))]]);
     return { w: D.w, h: D.h, dots };
   }
 
@@ -109,7 +121,9 @@
       const sdist = dist * 1.06 + 70 + h2 * 250;
       const [fx, fy] = T(x, y);
       const [sx, sy] = T(CX + Math.cos(sang) * sdist, CY + Math.sin(sang) * sdist * 0.88);
-      return { x: fx, y: fy, r: r * k, dsx: sx, dsy: sy, h2, accent: h3 > 0.93 };
+      const far = dist * k;   // from the face's centre, design units
+      return { x: fx, y: fy, r: r * k, dsx: sx, dsy: sy, h2, accent: h3 > 0.93,
+        lag: ang + far * FLOW_TWIST, sway: far / (far + 8) };   // the centre, where every lag meets, sways least
     });
     const [cx, cy] = T(CX, CY);
     const sizes = dots.map((d) => d.r).sort((a, b) => a - b);
@@ -169,17 +183,14 @@
       // cursor (eased like the site: chased position, ramped strength)
       this.mouse = { x: 0, y: 0, ex: 0, ey: 0, s: 0, want: 0, seen: false };
 
-      const faces = {};               // each theme's dots, built the first time it shows
-      const pickFace = () => {
-        const key = DARK ? "dark" : "light";
-        return (this.face = faces[key] || (faces[key] = buildFace(DARK ? coarsen(dotData) : dotData)));
-      };
-      const face = pickFace();
+      this.flow = 0; this.flowSpeed = FLOW_SLOW;   // the current's own clock
+      this.onScreen = true; this.held = false;
+
+      const face = this.face = buildFace(coarsen(dotData));
       this.mouseR = MOUSE_R * face.unit;
       this.mousePush = MOUSE_PUSH * face.unit;
       this.sun = buildSun();
       this.buildParticles();
-      document.addEventListener("themechange", () => { pickFace(); this.buildParticles(); });
 
       // pre-built list for the fully bloomed state
       this.sunOnly = this.sun.map((s) => ({ f: null, sx: s.x, sy: s.y, sr: s.r, d: 0, spin: 0, sd: Math.hypot(s.x, s.y) / 58 }));
@@ -188,6 +199,20 @@
       this.resize();
       if ("ResizeObserver" in window) new ResizeObserver(() => this.resize()).observe(host);
       else addEventListener("resize", () => this.resize());
+      // the current only runs while someone can see it
+      if ("IntersectionObserver" in window) new IntersectionObserver((entries) => {
+        this.onScreen = entries[entries.length - 1].isIntersecting;
+        if (this.onScreen) this.start();
+      }).observe(host);
+    }
+
+    /** Is the settled portrait drifting? */
+    get flowing() { return !this.reduced && this.onScreen && !this.held && this.T >= GATHER; }
+
+    /** Stop the current while the portrait is hidden behind the chat. */
+    hold(on) {
+      this.held = on;
+      if (!on) this.start();
     }
 
     buildParticles() {
@@ -214,7 +239,7 @@
       });
       // safety: any sunburst dot no portrait dot reaches grows in place
       sun.forEach((s, si) => {
-        if (!sunHit[si]) add({ x: s.x, y: s.y, r: 0, dsx: s.x, dsy: s.y, h2: 0, accent: false }, si, (q) => hash(9000 + si, q));
+        if (!sunHit[si]) add({ x: s.x, y: s.y, r: 0, dsx: s.x, dsy: s.y, h2: 0, accent: false, lag: 0, sway: 0 }, si, (q) => hash(9000 + si, q));
       });
       this.particles = P;
     }
@@ -283,7 +308,7 @@
         this.last = now;
         this.update(dt);
         this.draw();
-        const idle = this.m === 0 && this.target === 0 && !this.gathering && this.mouse.s === 0 && this.energy < 0.001;
+        const idle = this.m === 0 && this.target === 0 && !this.gathering && this.mouse.s === 0 && this.energy < 0.001 && !this.flowing;
         if (idle) { this.running = false; return; }
         requestAnimationFrame(tick);
       };
@@ -305,6 +330,11 @@
       m.ey += (m.y - m.ey) * 0.25;
       m.s += (m.want - m.s) * 0.12;
       if (!m.want && m.s < 0.002) m.s = 0;
+
+      // the speed is eased and the clock only ever adds up, so hovering
+      // hurries the current along without a jump
+      this.flowSpeed += ((m.want ? FLOW_FAST : FLOW_SLOW) - this.flowSpeed) * (1 - Math.exp(-dt / 500));
+      this.flow += s * this.flowSpeed;
 
       if (this.m !== this.target) {
         const prev = this.m, forward = this.target > this.m;
@@ -344,6 +374,7 @@
         }
         sunPush = SUN_PUSH * this.mouse.s * sunW;
       }
+      const w = this.flow, drift = this.reduced ? 0 : 1 - k;   // eases in as the dots land
       const facePos = (f, out) => {
         let x = f.x, y = f.y, rs = 1;
         if (k > 0) {
@@ -351,6 +382,13 @@
           x += (cx + tx * cs - ty * sn - f.x) * k;
           y += (cy + tx * sn + ty * cs - f.y) * k;
           rs = 1 - 0.42 * k + 0.5 * k * (1 - k) * (0.5 + f.h2);
+        }
+        if (drift > 0) {
+          const a = w - f.lag, z = Math.sin(a) * f.sway;   // z: 1 near, -1 far
+          const spread = FLOW_DEPTH * drift * z, ring = FLOW * drift * f.sway;
+          x += (f.x - cx) * spread + Math.cos(a) * ring;
+          y += (f.y - cy) * spread + Math.sin(a) * ring;
+          rs *= lerp(1, lerp(FLOW_FAR, FLOW_NEAR, (z + 1) / 2), drift);
         }
         if (mR2 > 0) {
           const dx = x - mpx, dy = y - mpy, d2 = dx * dx + dy * dy;

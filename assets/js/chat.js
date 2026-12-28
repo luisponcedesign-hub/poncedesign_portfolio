@@ -2,7 +2,7 @@
    Ponce Design — About portrait, now a chat
    Replaces portrait-about.js. The circle is the same authored dot
    portrait with the same behaviours (gathers in when it scrolls into
-   view, dots shoulder away from the cursor, a click replays the
+   view, drifts slowly and faster under the cursor, dots shoulder away from the cursor, a click replays the
    gather), drawn by DotOrb (chat-orb.js).
 
    "Talk to my AI" under the portrait starts a session: the face fades
@@ -96,7 +96,11 @@
     // the open switch waits for the face to fade before the column shrinks
     root.classList.toggle('is-switching', open);
     clearTimeout(root._sw);
-    root._sw = setTimeout(function () { root.classList.remove('is-switching'); }, 850);
+    root._sw = setTimeout(function () {
+      root.classList.remove('is-switching');
+      if (orb && open) orb.hold(true);   // the face has faded: stop drawing it
+    }, 850);
+    if (orb && !open) orb.hold(false);
     size();
 
     if (open) {
